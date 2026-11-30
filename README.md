@@ -218,14 +218,29 @@ python qoder-plugin/skills/h3-generate/scripts/h3_showrunner.py --spec projects/
 - **生成与选片**。提交镜头后查看队列和预览。每次成功生成保存为一个 Take，可把同一镜头的多个结果并排比较，再标记采用的版本。
 - **接着拍下一镜**。用已生成镜头的末尾画面建立下一镜草稿，方便做连续镜头。
 
-在 Windows 上准备 Python 3.10+，启动已配置 MiniMax H3 模型和工作流的 ComfyUI。然后在仓库根目录运行以下命令，把示例路径换成你的 ComfyUI 目录。
-
-```powershell
-$env:H3_WORKBENCH_COMFYUI = 'D:\AI\ComfyUI'
-python .\workbench\server.py --port 8765 --open
-```
-
-浏览器会打开 `http://127.0.0.1:8765/`。项目存放位置、ComfyUI 地址和 MCP 接入见[工作台使用指南](workbench/README.md)。
+> **给 agent 的启动提示（可以直接复制给 AI 助手）**
+>
+> 目标：在这台 Windows 机器上启动 H3Lite Workbench，并连接到已经配置好的本地 ComfyUI。
+>
+> 1. 检查 Python：运行 `python --version`，必须 ≥ 3.10；确认仓库根目录下有 `workbench/server.py`。
+> 2. 找到 ComfyUI 根目录（包含 `main.py` 和 `models/`），确认 MiniMax H3 模型、节点和工作流已可用。不知道路径就问人，不要猜。
+> 3. 启动 ComfyUI，默认监听 `http://127.0.0.1:8188`；用 `curl http://127.0.0.1:8188/queue` 确认返回 JSON。
+> 4. 在 PowerShell 里把实际路径写入环境变量：
+>
+>    ```powershell
+>    $env:H3_WORKBENCH_COMFYUI = 'D:\AI\ComfyUI'
+>    ```
+>
+> 5. 在仓库根目录启动工作台：
+>
+>    ```powershell
+>    python .\workbench\server.py --port 8765 --open
+>    ```
+>
+> 6. 验证：`curl http://127.0.0.1:8765/api/queue` 返回 `{"ok": true, ...}`，浏览器应打开 `http://127.0.0.1:8765/`。
+> 7. 如果失败：报告失败步骤、完整错误和已检查的路径；只有缺少路径、模型、Key 或权限时才问人。不要自行安装 ComfyUI、下载模型或更换端口。
+>
+> `D:\AI\ComfyUI` 只是示例，必须替换成实际目录。项目存放位置、ComfyUI 地址和 MCP 接入见[工作台使用指南](workbench/README.md)。
 
 ## 文档与许可
 

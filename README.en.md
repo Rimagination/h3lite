@@ -217,14 +217,29 @@ Manage your shots by project in your browser, from preparing prompts and referen
 - **Generate and select takes.** Submit a shot, track it in the queue, and preview the result. Each successful run is saved as a take. Compare takes side by side and mark the one you want to use.
 - **Start the next shot.** Use the ending frames of a generated take to draft the next shot and maintain continuity.
 
-On Windows, use Python 3.10+ and start ComfyUI with the MiniMax H3 models and workflows configured. Run the following from the repository root, replacing the example path with your ComfyUI directory.
-
-```powershell
-$env:H3_WORKBENCH_COMFYUI = 'D:\AI\ComfyUI'
-python .\workbench\server.py --port 8765 --open
-```
-
-The workbench opens at `http://127.0.0.1:8765/`. See the [workbench guide](workbench/README.md) for project storage, the ComfyUI server address, and MCP setup.
+> **Agent start prompt (copy this to your AI assistant)**
+>
+> Goal: start H3Lite Workbench on this Windows machine and connect it to an existing local ComfyUI installation.
+>
+> 1. Check Python with `python --version` (3.10+) and confirm `workbench/server.py` exists at the repository root.
+> 2. Find the ComfyUI root (it contains `main.py` and `models/`) and confirm the MiniMax H3 models, nodes and workflows are available. Ask the human for the path if unknown; do not guess.
+> 3. Start ComfyUI on `http://127.0.0.1:8188` by default and verify that `curl http://127.0.0.1:8188/queue` returns JSON.
+> 4. In PowerShell, set the actual ComfyUI path:
+>
+>    ```powershell
+>    $env:H3_WORKBENCH_COMFYUI = 'D:\AI\ComfyUI'
+>    ```
+>
+> 5. From the repository root, start the workbench:
+>
+>    ```powershell
+>    python .\workbench\server.py --port 8765 --open
+>    ```
+>
+> 6. Verify that `curl http://127.0.0.1:8765/api/queue` returns `{"ok": true, ...}` and open `http://127.0.0.1:8765/`.
+> 7. On failure, report the step, full error and paths checked. Ask the human only for missing paths, models, keys or permissions. Do not install ComfyUI, download models or change ports on your own.
+>
+> `D:\AI\ComfyUI` is only an example; replace it with the real path. See the [workbench guide](workbench/README.md) for project storage, the ComfyUI server address and MCP setup.
 
 ## Documentation and license
 

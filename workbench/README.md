@@ -48,6 +48,18 @@ powershell -ExecutionPolicy Bypass -File .\start_workbench.ps1
 
 Open <http://127.0.0.1:8765/>.
 
+### Agent quick start
+
+> Goal: start the workbench on this Windows machine against an existing local ComfyUI installation.
+>
+> 1. Check `python --version` is 3.10+ and `server.py` exists in this directory.
+> 2. Find the ComfyUI root (contains `main.py` and `models/`); confirm the MiniMax H3 models and workflows are installed. Ask the human for the path if unknown; do not guess.
+> 3. Start ComfyUI and check `curl http://127.0.0.1:8188/queue` returns JSON.
+> 4. Set `H3_WORKBENCH_COMFYUI` to the absolute ComfyUI path.
+> 5. Run `python server.py --port 8765 --open` from this directory.
+> 6. Verify `curl http://127.0.0.1:8765/api/queue` returns `{"ok": true, ...}`.
+> 7. On failure, report the step, full error and paths checked. Do not install ComfyUI, download models or change ports without asking the human.
+
 The default projects root is `<workbench parent>/projects`. When the workbench lives in this repository and you keep projects elsewhere, set `H3_WORKBENCH_PROJECTS`.
 
 ## Configuration
