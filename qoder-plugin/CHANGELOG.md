@@ -16,6 +16,14 @@
 | 通用化 | 路径/文档去掉 Qoder 单一宿主措辞；同一套 `skills/` 可用于 Qoder、DSH、Claude Code、Codex、ZCode；MCP server 同步支持 `--ref-video` 和 `video_vae` |
 | 文档 | `deployment-matrix.md` 新增 Blackwell 专节、上游链接、文本影响测试与 fp8 DiT 单变量绕行；`component-sets.md` 标明 Set C 在 sm_120 未验证 |
 
+### 2026-11-29 知识回写
+
+| 项目 | 变化 |
+|---|---|
+| 白模配色边界 | 新增 `h3-whitemodel/references/color-identity.md`；纯灰/双灰/双色/颜色交换四组实测：颜色不是身份通道，H3 按提示词+参考图重新上色；SKILL 增加「角色配色：默认中性灰」与失败模式；README 增加指引 |
+| ref-video 验收修复 | `h3_generate.py` 的 `resolve_output_paths` 只接受 `type: "output"`，避免 `LoadVideo` 输入预览被当成成片；三份副本同步，新增 `tests/test_ref_video_outputs.py` |
+| ShotSpec 镜头库 | 新增 `shot_spec.py` / `camera_rigs.py` / `whitemodel_multicam.py` / `previz_manifest.py`；景别按主体高度 + 垂直视场标定；一场景多机位批渲染；manifest 记录相机参数/SHA/代理；`h3-generate` 与 showrunner 均支持 `--previz-manifest/--previz-shot`；show.json 支持顶层 `previz_manifest` + 镜头 `previz_shot`；多机位输出 3 列 `multicam_grid.jpg` 总览；`--preview` 一帧预览；`previz_diff.py` 版本 diff；代理规格守卫；`follow_target` 跟随移动主体、`foreground_object` 真过肩；`h3_post_provenance.py` 交付溯源；`h3-director/scripts/shot_table.py` 分镜表↔ShotSpec 双向转换（过肩行支持 `--foreground-object`）；`references/shot-spec.md` + 38 个回归测试 |
+
 ### 边界
 
 - #19 的应用层“未安装”弹窗不归插件管；插件侧保证新任务能读到机器级路径，不再走到下载 11–15 GB 包的分支。

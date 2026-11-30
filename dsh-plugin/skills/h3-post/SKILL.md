@@ -14,6 +14,18 @@ description: 后期与交付：多镜拼接、剪辑决策、动作片验收、�
 - 中间文件留在项目目录；交付的是可播放成片，不是散镜头。
 - 报告：路径、时长、分辨率、帧率、音轨、响度、字幕语言、QA 结论。
 
+## 交付溯源
+
+交付前跑 `scripts/h3_post_provenance.py`，把每个镜头的 H3 run、白模版本和 previz 代理绑定起来：
+
+```bash
+python scripts/h3_post_provenance.py --spec show.json --video <final.mp4> --out provenance.json
+```
+
+- 逐镜汇总：`show_manifest.json` 的 state / `prompt_id` / 输出 SHA、`white_model.source/version`、`previz_manifest` 的 proxy SHA 与相机 rig。
+- 检查：run 完成、输出文件存在、previz proxy SHA 一致、`white_model.proxy` 与 manifest 路径一致、成片时长与镜头总时长。
+- `--strict` 把 warning 也判失败；`--no-sha` 可跳过哈希快速检查。报告随交付归档。
+
 ## 单次生成多镜
 
 源文件本身是一条 H3 生成（例如 FL2VA 3–4 拍）时，不要按“每镜独立处理”拆开：
@@ -169,6 +181,7 @@ FaceRefine / 贴回式修脸只在用户明确要求、单镜、且问题只是�
 - `references/face-refine.md`：FaceRefine / 贴回式修脸的实验记录、已知 bug、指标口径与止损线；不是默认后期。
 - `scripts/h3_voice_audit.py`：按角色窗口测 F0/质心/周期性/RMS，输出半音差与门限判定。
 - `scripts/h3_grid_check.py`：原生分辨率测 128px 固定网格/接缝，输出 profile、overlay、JSON 与 clean/residual/suspected 判定。
+- `scripts/h3_post_provenance.py`：交付溯源报告；逐镜绑定 H3 run、白模版本、previz proxy SHA 与成片时长。
 - [`../h3-prompt/references/voice-consistency.md`](../h3-prompt/references/voice-consistency.md)：声音一致性方法、选角声学距离、已知坑与修正边界。
 - [`../h3-generate/references/dual-character-remake.md`](../h3-generate/references/dual-character-remake.md)：双角色复刻的分级验收、接触表/crop、未 exercised 角度与生产画布边界。
 

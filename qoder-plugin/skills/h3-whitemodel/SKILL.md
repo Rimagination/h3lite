@@ -1,6 +1,6 @@
 ---
 name: h3-whitemodel
-description: 用 Blender 参数化白模（blockout）产出 H3 的运动与构图参考，并直接接入 Ref2VA：静态白模、白模视频、室内多镜 previz、12fps motion proxy、360° 环绕运镜、版本同步与上下对比 QA。包含专业调动作规范、相机时间参数重复归一化、旧代理错配、H3 自然补帧与“节奏不完全一致”的实测边界。当用户要白模、blockout、previz、预演、运动参考、Blender 人偶、打斗走位、用白模生成 H3、检查白模有没有运镜，或反映白模/H3 节奏对不上时使用。
+description: 用 Blender 参数化白模（blockout）产出 H3 的运动与构图参考，并直接接入 Ref2VA：静态白模、白模视频、室内多镜 previz、12fps motion proxy、360° 环绕运镜、版本同步与上下对比 QA。包含专业调动作规范、相机时间参数重复归一化、旧代理错配、H3 自然补帧与“节奏不完全一致”的实测边界、白模角色配色与身份归属边界（颜色不是身份通道）、ShotSpec 镜头库与一场景多机位批渲染（previz manifest）。当用户要白模、blockout、previz、预演、运动参考、Blender 人偶、打斗走位、用白模生成 H3、检查白模有没有运镜、给白模上色/用颜色区分角色、做镜头库/多机位/景别运镜参数化，或反映白模/H3 节奏对不上时使用。
 ---
 
 # 白模预演与 H3 视频参考产线
@@ -15,15 +15,37 @@ description: 用 Blender 参数化白模（blockout）产出 H3 的运动与构�
 - 编码统一用已安装 ffmpeg / ffprobe；脚本也可通过 `H3LITE_FFMPEG` / `H3LITE_FFPROBE` 指定。
 - 网格只建一次，逐帧更新变换（胶囊 scale + 四元数）；不要每帧重建网格。
 
-## 三条产线
+## 四条产线
 
 | 脚本 | 产物 | 关键参数 |
 | --- | --- | --- |
 | `scripts/whitemodel.py` | 静态白模参考图 | `--out --res --pose` |
 | `scripts/whitemodel_video.py` | 单镜白模视频（关键帧 + 运镜） | `--outdir --frames --fps --res` |
 | `scripts/whitemodel_indoor.py` | 室内景、可翻倒道具、三镜切 10 s previz | 同上；改 SHOTS 机位表 |
+| `scripts/whitemodel_multicam.py` | 一个场景多机位批渲染 + `previz_manifest.json` | `--shots --outdir --res --fps` |
 
 输出先低清全量快验，再高清全量渲染。验收时必须同时看动作相位和相机位置，不能只验“文件存在、帧数正确”。
+
+## 镜头库与多机位（ShotSpec）
+
+- `scripts/shot_spec.py`：镜头语言契约。景别/角度/运镜/焦段/主体/时长 → 机位计划 + 提示词片段；纯 Python，可先校验再渲染。
+- `scripts/camera_rigs.py`：Blender 侧应用机位计划；按主体高度和镜头垂直视场算距离，不用固定米数。
+- `scripts/whitemodel_multicam.py`：打开已有 `.blend`，一次渲染多个 shot；每镜独立相机、master/proxy/contact，另出 `multicam_grid.jpg` 总览 + `previz_manifest.json`。
+- `scripts/previz_manifest.py`：校验 manifest 的文件、SHA-256、帧数、fps 和代理规格。
+- 现有程序化脚本都支持 `--save-blend`：先搭一次场景存 `.blend`，再用 multicam 换机位。
+- `--preview` 每镜只渲 1 帧并出 `multicam_preview.jpg`，先看构图再全量渲染。
+- 机位支持 `follow_target`（跟随移动主体）和 `foreground_object`（真过肩）；过肩建议 28–35mm。
+- 分镜表可先用 `../h3-director/scripts/shot_table.py --from-table storyboard.md --target-object <obj> --out shots.json` 转成 shot list。
+- `scripts/previz_diff.py` 比较两版 manifest，标出机位/代理变化、必须重跑 H3 的镜头。
+
+```bash
+python scripts/shot_spec.py --check shots.json
+blender -b scene.blend --python scripts/whitemodel_multicam.py -- --shots shots.json --outdir D:/work/multicam --ffmpeg <ffmpeg> --ffprobe <ffprobe>
+python scripts/previz_manifest.py --verify D:/work/multicam/previz_manifest.json
+```
+
+细则与 schema 见 [`references/shot-spec.md`](references/shot-spec.md)。
+接 H3 时用 `h3-generate --previz-manifest <previz_manifest.json> --previz-shot <shot_id>` 直接取该镜代理，不用手工拼路径。
 
 ## Blender 集成：headless / bpy / MCP
 
@@ -78,6 +100,18 @@ def place_camera(t_seconds):
 2. 抽五帧做接触表，不看代码自证。若五格没有侧面、背面和回正，就是没环绕。
 3. 检查主体是否始终在框内、是否被树/墙/道具挡住；必要时调整半径、机位高度或目标点，不靠“镜头有动机”辩解。
 4. 复杂动作用低清全量代理看节奏，高清只渲已通过的版本。
+
+## 角色配色：默认中性灰
+
+白模颜色不是身份通道。2026-11-29 的双人拳击 A/B 实测：
+
+- 纯灰、深浅双灰、蓝橙双色三版，H3 成片都没有身份互换（31 个采样点 0 swap、0 missing）。
+- 把白模颜色反过来（A 橙 / B 蓝），提示词仍规定 A 蓝 / B 橙，成片依旧左蓝右橙，0 互换。说明 H3 用提示词和身份参考图重新上色，白模颜色会被覆盖。
+- 双灰走位略好于纯灰；双色没有优势，且彩色角色会干扰自动颜色分割/轨迹 QA。
+
+结论：默认纯灰或深浅双灰；彩色只用于人眼看 previz。身份问题先修提示词、参考图和走位，不要靠白模颜色。
+
+完整实验、交换测试与数字见 [`references/color-identity.md`](references/color-identity.md)。
 
 ## 接 H3：白模视频直接作为 Ref2VA 参考
 
@@ -143,6 +177,7 @@ python scripts/h3_generate.py `
 ## 接入 show.json
 
 - 每个使用白模的镜头在 `show.json` 写 `white_model.source`、`white_model.proxy`、`white_model.version`；`mode` 必须是 `ref2va`，并同时有身份参考图。白模只承担动作/走位/相机，不承担身份。
+- 多机位项目在 `show.json` 顶层写 `previz_manifest`、镜头写 `previz_shot`；showrunner 直接从 manifest 取代理，`white_model.proxy` 可省略，`source`/`version` 仍必填。
 - 提交前跑 `h3-generate/scripts/h3_show_validate.py --spec <show.json> --check-sha --strict`；校验器会核对白模是否走 Ref2VA、proxy 实际 fps/尺寸、源片与代理是否不同、版本字段是否缺失。
 - 白模修正后先更新 `version`，再重跑 H3；不要用旧 H3 配新白模做“同源”对比。合同见 [`../h3-generate/references/show-contract.md`](../h3-generate/references/show-contract.md)。
 
@@ -174,14 +209,21 @@ python scripts/qa_reference_stack.py \
 | 白模/H3 节奏对不上 | 旧代理、12 fps、补帧、尾帧冻结 | 先锁版本和时长，再决定是否重跑 |
 | 用新白模配旧 H3 做对比 | 运动参考不是同一版 | 重跑 H3，或明确标注只作近似对照 |
 | H3 角色身份漂移 | 白模被当成身份参考 | 身份锚定原图，白模只写动作/相机职责 |
+| 想用彩色白模修身份 | 颜色不是身份通道，H3 按提示词+参考图重新上色 | 改回纯灰/双灰；修提示词、参考图和走位 |
 | 五格中主体被树/墙挡住 | 机位或场景碰撞 | 调半径/高度/目标点，低清重验 |
 | 直接喂白模失败 | 把旧 skill 的 depth/pose 限制当事实 | 本机已验证可直接喂 Ref2VA；检查接线和 staging |
 | 打斗/交手被 H3 演成拥抱、靠近或静止 | 只有身份参考，没有动作/接触约束 | 用白模视频约束走位、接触点和分段过招；不要只改提示词或加“打斗”形容词 |
+| 中景人物撑满画框 | 旧版固定米数或没给主体高度 | 用 ShotSpec 按主体高度和镜头垂直视场算距离 |
+| 多机位渲染全是同一构图 | shot 没写 shot_size/angle | 每个 shot 明确写景别、角度、运镜 |
+| manifest 代理/帧数验证失败 | 编码规格或源文件不符 | 看 `--json` errors；用 `--no-probe` 区分文件与媒体问题 |
 
 ## 资源
 
 - [`references/motion-craft.md`](references/motion-craft.md)：调动作六条细则、反例台账、关键帧时间线、helper 清单、相机反例。
 - [`references/h3-video-reference.md`](references/h3-video-reference.md)：白模直喂 Ref2VA 的实测数据、精确接线、proxy 规格、相机 bug 复盘、上下对比 QA 与节奏边界。
+- [`references/color-identity.md`](references/color-identity.md)：白模配色的四组实测、颜色交换测试、身份归属边界与自动 QA 注意事项。
+- [`references/shot-spec.md`](references/shot-spec.md)：ShotSpec schema、景别/角度/运镜枚举、距离标定、多机位命令与 manifest 契约。
+- `scripts/shot_spec.py` / `camera_rigs.py` / `whitemodel_multicam.py` / `previz_manifest.py` / `previz_diff.py`：镜头库、机位应用、多机位批渲染、manifest 校验与版本 diff。
 - [`../h3-generate/references/show-contract.md`](../h3-generate/references/show-contract.md)：白模镜头的 `show.json` 字段、版本锁定与提交前门禁。
 - `scripts/whitemodel.py`、`whitemodel_video.py`、`whitemodel_indoor.py`：静态图、单镜视频、室内多镜 previz。
 - `scripts/make_motion_proxy.py`：生成并验证 12 fps / 864×480 / SAR 1:1 的 H3 motion proxy。

@@ -46,6 +46,21 @@ H3 的官方提示词支持在一条时间线内写切点；本机 Set C FL2VA �
 - 切点优先落在动作中段或视线转移上；整片至少有一次景别/机位变化来标记节奏。
 - 10 秒可用 3–4 拍一条生成（hook → build/turn → payoff），这是文戏默认；动作戏先数 9–13 个主要动作事件，不够就拆 2 × 5 秒。15 秒以上再考虑 4–5 拍或链式分段。
 
+## 分镜表 ↔ ShotSpec
+
+上面的 9 列表可以直接转成白模多机位 shot list：
+
+```bash
+python scripts/shot_table.py --from-table storyboard.md --target-object Opponent --foreground-object Hero --out shots.json
+python scripts/shot_table.py --to-table shots.json
+```
+
+- `--from-table`：景别 → `shot_size`，摄影机 → `angle` / `movement`，秒 → 时长；表里没有目标对象，必须给 `--target-object` 或 `--target-point`。
+- `--to-table`：从 shot list 反向生成分镜表，便于 review。
+- 映射：WIDE→wide、MEDIUM→medium、MCU→medium_close、CU→close、ECU→extreme_close；缓推→push_in、环绕→orbit、跟拍→follow、固定→static；过肩左/右→over_shoulder_l/r。
+- 过肩行建议同时给 `--foreground-object <近景角色>`，否则只会生成过肩角度，不会是真 OTS。
+- 未知景别回退 medium 并给出 warning；`--strict` 把 warning 判失败。
+
 ## 专业覆盖与调度
 
 先写一句场景：谁想要什么、什么挡住他、他做了什么、局面变成什么。答不出来，加机位也救不了。每个 beat 只回答一个问题，带来一个新信息。
@@ -144,6 +159,7 @@ Forbidden drift: 换装、年龄变化、多出人物、天气改变、音色变
 - `references/agent-workflow.md`：意图路由、锚点卡、五遍增强。
 - `references/face-quality.md`：人像路线 A/B 与护栏。
 - [`../h3-generate/references/show-contract.md`](../h3-generate/references/show-contract.md)：开拍前合同与 `show.json` 镜头卡字段。
+- `scripts/shot_table.py`：分镜表 ↔ ShotSpec shot list 双向转换，含景别/运镜/角度映射。
 
 ## 来源
 

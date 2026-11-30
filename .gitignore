@@ -41,3 +41,15 @@ output/
 Thumbs.db
 .idea/
 .vscode/
+
+# H3Lite workbench runtime/state
+workbench/jobs.json
+workbench/previews/
+workbench/qa/
+workbench/assistant_config.json
+workbench/.edge-*
+
+# Local provenance/QA artifacts (contain project paths)
+installed_provenance.json
+qa_provenance_real.json
+qa_provenance_real.err

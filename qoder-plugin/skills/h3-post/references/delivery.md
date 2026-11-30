@@ -38,6 +38,19 @@ QA: <通过项 / 仍存在的风险>
 - 文件能在目标机器上打开；
 - 需要保留的源镜头与工程文件仍在项目目录。
 
+## 溯源报告
+
+交付前运行 `scripts/h3_post_provenance.py`，把成片和生成链路绑定：
+
+```bash
+python scripts/h3_post_provenance.py --spec show.json --video final.mp4 --out provenance.json
+```
+
+- 每镜记录：`show_manifest.json` 的 state / `prompt_id` / 输出 SHA、`white_model.source/version`、`previz_manifest` 的 proxy SHA / rig。
+- 检查：run 完成、输出存在、proxy SHA 匹配、`white_model.proxy` 与 previz manifest 一致、成片时长与镜头总时长。
+- `--strict` 把 warning 判失败；`--no-sha` 跳过哈希。
+- JSON 报告随交付归档，作为“这条成片对应哪版白模和哪次 H3 run”的凭证。
+
 ## 禁止
 
 - 把仍有关键失败项（黑帧、字幕错位、音轨缺失、镜头错序）的文件标为完成；

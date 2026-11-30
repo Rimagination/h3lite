@@ -22,6 +22,17 @@
   <a href="#先看样片">看样片</a> · <a href="#快速开始">快速开始</a> · <a href="#硬件与模型">硬件与模型</a> · <a href="#blender-建模与预演">Blender 建模与预演</a> · <a href="#多镜头制作">短片生成工作流</a>
 </p>
 
+## 本地工作台
+
+`workbench/` 是一个本地网页工作台：项目 / 镜头 / Take / 参考图与白模 / 提交队列 / 成片预览，ComfyUI 只做后台执行。它只提交代码与文档，不包含任何生成素材、项目文件夹或密钥。
+
+```powershell
+cd workbench
+python server.py --port 8765 --open
+```
+
+详见 [workbench/README.md](workbench/README.md)。
+
 <a name="先看样片"></a>
 
 ## <img src="assets/readme/section-01-samples.webp" width="100%" alt="01 先看样片">
@@ -137,6 +148,10 @@
 
 想让相机绕过主体，或让角色沿着一条路线移动，可以先在 Blender 里用简单几何体搭出角色、道具和场景。这就是**白模**。把走位、动作和相机做成一段预演视频，再交给 H3 作为运动参考。
 
+白模默认中性灰。实测颜色不是身份通道：把 A 涂橙 / B 涂蓝、提示词仍规定 A 蓝 / B 橙，H3 成片依旧左蓝右橙。彩色只用于人眼看 previz；身份由提示词和角色参考图负责。详见 [白模配色边界](qoder-plugin/skills/h3-whitemodel/references/color-identity.md)。
+
+需要多个机位时，用 ShotSpec 把景别、角度、运镜和焦段写成 shot list；一个场景可以批量渲染多机位，并输出带相机参数的 `previz_manifest.json`。生成时用 `--previz-manifest --previz-shot` 直接取该镜代理。详见 [ShotSpec 与多机位 previz](qoder-plugin/skills/h3-whitemodel/references/shot-spec.md)。
+
 <p align="center">
   <a href="https://rimagination.github.io/h3lite/?video=zcode-blender-unicorn-compare"><img src="docs/gallery/zcode-blender-unicorn-compare.jpg" width="760" alt="独角兽玩偶的上下对照，上半屏为 Blender 白模，下半屏为 MiniMax H3 生成画面"></a>
   <br>
@@ -153,7 +168,7 @@
 
 把这些参考素材接进整部片的方式见[短片生成工作流](#多镜头制作)。
 
-[Blender 工作流](qoder-plugin/skills/h3-whitemodel/SKILL.md) · [把白模视频接进 Ref2VA](qoder-plugin/skills/h3-whitemodel/references/h3-video-reference.md) · [画廊中的 Blender 案例](https://rimagination.github.io/h3lite/#blender-gallery)
+[Blender 工作流](qoder-plugin/skills/h3-whitemodel/SKILL.md) · [把白模视频接进 Ref2VA](qoder-plugin/skills/h3-whitemodel/references/h3-video-reference.md) · [白模配色边界](qoder-plugin/skills/h3-whitemodel/references/color-identity.md) · [ShotSpec 与多机位](qoder-plugin/skills/h3-whitemodel/references/shot-spec.md) · [画廊中的 Blender 案例](https://rimagination.github.io/h3lite/#blender-gallery)
 
 <a name="多镜头制作"></a>
 <a name="新版工作流"></a>

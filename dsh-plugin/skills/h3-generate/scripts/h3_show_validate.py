@@ -20,6 +20,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import h3_previz
+
 try:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
@@ -454,6 +456,17 @@ def validate(
 
     defaults = spec.get("defaults") if isinstance(spec.get("defaults"), dict) else {}
 
+    previz_manifest_value = spec.get("previz_manifest", defaults.get("previz_manifest"))
+    previz_manifest_path = None
+    previz_manifest_data = None
+    if previz_manifest_value not in (None, ""):
+        previz_manifest_path = check_file(base, previz_manifest_value, "previz_manifest", report, required=True)
+        if previz_manifest_path:
+            try:
+                _, previz_manifest_data = h3_previz.load_manifest(previz_manifest_path)
+            except h3_previz.PrevizError as exc:
+                report.error(f"previz_manifest: {exc}")
+
     characters, canon_paths = check_canon(base, spec.get("canon"), report, ffprobe)
 
     shots = spec.get("shots")
@@ -640,7 +653,31 @@ def validate(
             if ref_images or ref_audios or first_path or last_path:
                 report.error(f"{label}: t2v must not carry image/audio/frame references")
 
+        previz_shot = shot.get("previz_shot")
+        if previz_shot in (None, "") and previz_manifest_data is not None:
+            manifest_shots = previz_manifest_data.get("shots") or []
+            if len(shots) == 1 and len(manifest_shots) == 1:
+                previz_shot = manifest_shots[0].get("shot_id")
+        previz_proxy = None
+        if previz_shot not in (None, ""):
+            if previz_manifest_data is None:
+                report.error(f"{label}.previz_shot: requires spec.previz_manifest")
+            else:
+                try:
+                    resolved = h3_previz.resolve_shot(
+                        previz_manifest_data,
+                        str(previz_shot),
+                        manifest_path=previz_manifest_path,
+                    )
+                except h3_previz.PrevizError as exc:
+                    report.error(f"{label}.previz_shot: {exc}")
+                else:
+                    previz_proxy = Path(resolved["path"])
+                    all_ref_paths.append(previz_proxy)
+
         white = shot.get("white_model")
+        if previz_shot not in (None, "") and (not isinstance(white, dict) or not white):
+            report.error(f"{label}.previz_shot: white_model.source/version is required")
         if white not in (None, {}):
             if not isinstance(white, dict):
                 report.error(f"{label}.white_model: must be an object or null")
@@ -650,10 +687,21 @@ def validate(
                 if not ref_images:
                     report.error(f"{label}.white_model: ref2va needs an identity image alongside the white model")
                 source = check_file(base, white.get("source"), f"{label}.white_model.source", report, required=True)
-                proxy = check_file(base, white.get("proxy"), f"{label}.white_model.proxy", report, required=True)
                 if source:
                     all_ref_paths.append(source)
-                if proxy:
+                proxy_value = white.get("proxy")
+                proxy = (
+                    check_file(base, proxy_value, f"{label}.white_model.proxy", report, required=True)
+                    if proxy_value not in (None, "")
+                    else None
+                )
+                if previz_proxy is not None:
+                    if proxy is not None and proxy.resolve() != previz_proxy.resolve():
+                        report.error(f"{label}.white_model: proxy and previz_shot resolve to different files")
+                    proxy = previz_proxy
+                elif proxy is None:
+                    report.error(f"{label}.white_model: proxy is missing (or set previz_shot)")
+                if proxy is not None and proxy not in all_ref_paths:
                     all_ref_paths.append(proxy)
                 if source and proxy and source.resolve() == proxy.resolve():
                     report.error(f"{label}.white_model: source and proxy must be different files")

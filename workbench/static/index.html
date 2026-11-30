@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>H3Lite Studio</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="top-left">
+      <button id="railToggle" class="icon-btn rail-toggle" title="收起侧边栏" aria-label="收起侧边栏">☰</button>
+      <div class="brand">
+        <div class="brand-mark">H3</div>
+        <div class="brand-text">
+          <span class="brand-name">H3Lite Studio</span>
+          <span class="brand-sub" data-i18n="brand.sub">本地视频工作台</span>
+        </div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <label class="search">
+        <span class="search-icon">⌕</span>
+        <input id="globalSearch" type="search" placeholder="搜索项目或镜头…" data-i18n-placeholder="top.search" autocomplete="off">
+      </label>
+      <button id="themeBtn" class="icon-btn" title="切换主题" data-i18n-title="top.theme">◐</button>
+      <button id="queueBtn" class="icon-btn queue-btn" title="任务队列" data-i18n-title="queue.open" aria-label="任务队列" data-i18n-aria-label="queue.open">
+        ▤<span id="queueBadge" class="queue-badge" hidden></span>
+      </button>
+      <span id="serverPill" class="server-pill"><span class="dot"></span><span data-i18n="top.local">本地</span></span>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="rail" id="rail">
+      <div class="rail-top">
+        <div class="rail-head">
+          <span data-i18n="rail.projects">项目</span>
+          <div class="rail-head-tools">
+            <span id="projectCount" class="count"></span>
+            <button id="newProjectBtn" class="rail-add" title="新建项目" aria-label="新建项目" data-i18n-title="rail.new" data-i18n-aria-label="rail.new">+</button>
+          </div>
+        </div>
+        <div id="projectList" class="project-list"></div>
+      </div>
+      <div class="rail-jobs">
+        <div class="rail-head">
+          <span data-i18n="rail.jobs">最近任务</span>
+          <span id="jobCount" class="count"></span>
+        </div>
+        <div id="jobList" class="job-list"></div>
+      </div>
+      <div class="rail-foot">
+        <button id="assistantBtn" class="rail-api rail-assistant" data-i18n="assistant.open">AI 助理</button>
+        <button id="agentApiBtn" class="rail-api" data-i18n="agentApi.open">外部 Agent 接入</button>
+        <div class="rail-lang">
+          <span data-i18n="rail.language">语言</span>
+          <div class="lang-switch" id="langSwitch" role="group" aria-label="Language">
+            <button data-lang="zh" class="active">中文</button>
+            <button data-lang="en">EN</button>
+          </div>
+        </div>
+        <div class="server-line"><span class="dot"></span><span data-i18n="rail.server">ComfyUI · 本地</span></div>
+        <p data-i18n="rail.hint">提示词 → 提交 → 预览。节点图留在后台。</p>
+      </div>
+    </aside>
+
+    <main class="board">
+      <div class="board-head">
+        <div class="crumbs"><span data-i18n="board.crumb">项目</span> <span>/</span> <b id="crumbProject">—</b></div>
+        <div class="title-row">
+          <div class="title-block">
+            <div class="title-line">
+              <h1 id="projectTitle">选择一个项目</h1>
+              <span id="projectDraftBadge" class="badge draft" data-i18n="project.draft" hidden>草稿</span>
+            </div>
+            <p id="projectMeta" class="meta">从左侧项目开始，或新建一个。</p>
+          </div>
+          <div class="board-actions">
+            <button id="editProjectBtn" class="ghost" disabled data-i18n="project.edit">编辑项目</button>
+            <button id="agentBtn" class="ghost" disabled data-i18n="board.agent">Agent</button>
+            <select id="showSelect" class="show-select" title="选择合同" data-i18n-title="board.contract"></select>
+            <button id="refreshBtn" class="ghost" data-i18n="board.refresh">刷新</button>
+          </div>
+        </div>
+        <div class="filter-row">
+          <div class="filter-left">
+            <div id="viewSwitch" class="view-switch">
+              <button data-view="project" class="active" data-i18n="view.project">项目</button>
+              <button data-view="shots" data-i18n="view.shots">镜头板</button>
+            </div>
+            <div id="filterChips" class="chips"></div>
+          </div>
+          <span id="shotCount" class="muted small"></span>
+        </div>
+      </div>
+      <div id="shotGrid" class="shot-grid"></div>
+      <div id="boardEmpty" class="board-empty">
+        <div class="empty-mark">◌</div>
+        <h2 data-i18n="board.noShots">还没有镜头</h2>
+        <p data-i18n="board.noShotsHint">选择一个带 show 合同的项目，或从模板新建。</p>
+      </div>
+
+      <section id="projectOverview" class="project-overview" hidden>
+        <div id="projectProgress" class="project-progress" hidden>
+          <div class="progress-head">
+            <div>
+              <div class="eyebrow" data-i18n="progress.title">生成进度</div>
+              <div class="progress-summary">
+                <b id="progressPercent">0%</b>
+                <span id="progressText" class="muted small"></span>
+              </div>
+            </div>
+            <div id="progressEta" class="progress-eta"></div>
+          </div>
+          <div id="progressTrack" class="progress-track">
+            <span id="progressBar" class="progress-fill"></span>
+          </div>
+          <div id="progressShots" class="progress-shots"></div>
+        </div>
+        <div id="filmHero" class="film-hero"></div>
+        <div class="film-caption">
+          <div class="film-copy">
+            <div class="eyebrow" data-i18n="film.eyebrow">项目影片</div>
+            <p id="filmBrief" class="film-brief"></p>
+          </div>
+          <div id="filmStats" class="film-stats"></div>
+        </div>
+        <div class="project-assets-head">
+          <div class="project-assets-title">
+            <h3 data-i18n="assets.title">项目资产</h3>
+            <span id="assetCount" class="muted small"></span>
+          </div>
+          <div id="assetFilterChips" class="chips"></div>
+        </div>
+        <div id="projectAssetGrid" class="asset-gallery"></div>
+        <div id="assetEmpty" class="preview-empty" hidden data-i18n="assets.empty">还没有资产。</div>
+      </section>
+    </main>
+
+    <aside class="inspector" id="inspector">
+      <div id="inspectorEmpty" class="inspector-empty">
+        <div class="empty-mark">◍</div>
+        <h2 data-i18n="inspector.emptyTitle">选择一个镜头</h2>
+        <p data-i18n="inspector.emptyHint">编辑提示词、查看参考与 previz，然后一键提交。</p>
+      </div>
+      <div id="inspectorBody" hidden>
+        <div class="inspector-head">
+          <div>
+            <div id="shotEyebrow" class="eyebrow">SHOT</div>
+            <h2 id="shotTitle">s01</h2>
+          </div>
+          <div class="inspector-head-actions">
+            <span id="shotStatus" class="badge idle">idle</span>
+            <button id="closeInspector" class="icon-btn" title="关闭" data-i18n-title="common.close">×</button>
+          </div>
+        </div>
+
+        <div class="tabs" id="tabs">
+          <button data-tab="prompt" class="active" data-i18n="tabs.prompt">提示词</button>
+          <button data-tab="assets" data-i18n="tabs.assets">资产</button>
+          <button data-tab="job" data-i18n="tabs.job">任务</button>
+        </div>
+
+        <section id="tab-prompt" class="tab-panel">
+          <div class="prompt-meta">
+            <span id="promptFile" class="mono"></span>
+            <span id="promptCount" class="muted small"></span>
+          </div>
+          <textarea id="promptText" spellcheck="false" placeholder="选择一个镜头后加载提示词…" data-i18n-placeholder="prompt.placeholder"></textarea>
+          <div class="editor-actions">
+            <button id="saveBtn" class="ghost" data-i18n="prompt.save">保存提示词</button>
+            <span id="saveState" class="muted small">已加载</span>
+          </div>
+          <div id="fieldChips" class="field-chips"></div>
+        </section>
+
+        <section id="tab-assets" class="tab-panel" hidden>
+          <div id="assetUpload" class="asset-upload">
+            <div class="asset-upload-actions">
+              <label class="mini-btn upload-btn">
+                <span data-i18n="upload.refs">上传参考图</span>
+                <input id="uploadRefs" type="file" multiple accept="image/png,image/jpeg,image/webp" hidden>
+              </label>
+              <label class="mini-btn upload-btn">
+                <span data-i18n="upload.previz">上传白模视频</span>
+                <input id="uploadPreviz" type="file" multiple accept=".mp4,.mov,.webm,.m4v" hidden>
+              </label>
+              <label class="mini-btn upload-btn">
+                <span data-i18n="upload.manifest">上传 previz manifest</span>
+                <input id="uploadManifest" type="file" accept=".json" hidden>
+              </label>
+            </div>
+            <div id="assetDropHint" class="asset-drop-hint" data-i18n="upload.dropHint">也可以把图片 / 白模视频 / JSON 拖到这里</div>
+          </div>
+          <div id="assetGrid" class="asset-grid"></div>
+        </section>
+
+        <section id="tab-job" class="tab-panel" hidden>
+          <section id="takeSection" class="take-section" hidden>
+            <div class="take-head">
+              <span class="take-title" data-i18n="take.title">Take 条</span>
+              <b id="takeCount"></b>
+              <button id="chainNextBtn" class="mini-btn" data-i18n="take.chain">接下一镜</button>
+              <button id="compareTakesBtn" class="mini-btn" data-i18n="take.compare" disabled>对比已选</button>
+            </div>
+            <div id="takeStrip" class="take-strip"></div>
+          </section>
+          <div class="panel-label" data-i18n="job.previewLabel">成片预览</div>
+          <div id="previewWrap" class="preview-wrap" hidden>
+            <video id="video" controls playsinline preload="auto"></video>
+            <img id="contact" alt="contact sheet">
+            <a id="downloadLink" class="download" download data-i18n="job.download">下载视频</a>
+          </div>
+          <div id="previewEmpty" class="preview-empty" data-i18n="job.previewEmpty">提交后在这里看出片。</div>
+          <div class="panel-label" data-i18n="shot.settingsLabel">生成参数</div>
+          <div id="shotSettings" class="settings"></div>
+          <div class="job-actions">
+            <button id="runBtn" class="primary" data-i18n="job.run">一键提交</button>
+            <button id="rerunBtn" class="ghost" data-i18n="job.rerun" data-i18n-title="job.rerunTitle">重新生成</button>
+            <button id="cancelJobBtn" class="ghost danger" data-i18n="job.cancel" hidden>取消任务</button>
+            <button id="retryFastBtn" class="ghost" data-i18n="job.retryFast" hidden>用 fast 重试</button>
+            <button id="editShotBtn" class="ghost" data-i18n="shot.edit">编辑镜头</button>
+          </div>
+          <div class="panel-label" data-i18n="job.statusLabel">任务状态</div>
+          <div class="job-live">
+            <div class="job-name-line">
+              <span class="job-name-label" data-i18n="job.nameLabel">任务名</span>
+              <b id="jobNameLabel">—</b>
+              <button id="renameCurrentJob" class="mini-btn" data-i18n="job.rename" disabled>重命名</button>
+            </div>
+            <div class="job-line">
+              <span id="jobState" class="badge idle">空闲</span>
+              <span id="jobElapsed" class="muted small"></span>
+            </div>
+            <div id="jobInfo" class="muted small"></div>
+            <div id="jobProgress" class="job-progress" hidden>
+              <div id="jobProgressTrack" class="progress-track">
+                <span id="jobProgressBar" class="progress-fill"></span>
+              </div>
+              <div class="progress-meta">
+                <span id="jobProgressText" class="muted small"></span>
+                <span id="jobEta" class="muted small"></span>
+              </div>
+            </div>
+            <div id="jobLog" class="log"></div>
+          </div>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <aside id="assistantPanel" class="assistant-panel" hidden aria-label="AI 助理">
+    <header class="assistant-head">
+      <div class="assistant-title">
+        <div class="eyebrow" data-i18n="assistant.eyebrow">工作台内置</div>
+        <h2 data-i18n="assistant.title">AI 助理</h2>
+      </div>
+      <div class="assistant-head-actions">
+        <span id="assistantModelPill" class="badge idle" data-i18n="assistant.notConfigured">未配置</span>
+        <button id="assistantSettingsBtn" class="icon-btn" title="模型设置" data-i18n-title="assistant.settings">⚙</button>
+        <button id="assistantNewBtn" class="icon-btn" title="新对话" data-i18n-title="assistant.newChat">＋</button>
+        <button id="closeAssistant" class="icon-btn" title="关闭" data-i18n-title="common.close">×</button>
+      </div>
+    </header>
+
+    <section id="assistantSetup" class="assistant-setup" hidden>
+      <div class="assistant-setup-head">
+        <b data-i18n="assistant.settings">模型设置</b>
+        <button id="assistantBackBtn" class="ghost" data-i18n="assistant.backToChat">返回对话</button>
+      </div>
+      <label class="field">
+        <span data-i18n="assistant.preset">常见服务</span>
+        <select id="assistantPreset">
+          <option value="" data-i18n="assistant.presetCustom">自定义 / 选择常见服务</option>
+          <option value="https://api.deepseek.com/v1|deepseek-chat">DeepSeek · deepseek-chat</option>
+          <option value="https://dashscope.aliyuncs.com/compatible-mode/v1|qwen-plus">通义千问 · qwen-plus</option>
+          <option value="https://api.moonshot.cn/v1|moonshot-v1-32k">Kimi · moonshot-v1-32k</option>
+          <option value="https://open.bigmodel.cn/api/paas/v4|glm-4-plus">智谱 · glm-4-plus</option>
+          <option value="https://api.openai.com/v1|gpt-4o-mini">OpenAI · gpt-4o-mini</option>
+          <option value="http://127.0.0.1:11434/v1|qwen2.5:14b">Ollama 本地 · qwen2.5:14b</option>
+        </select>
+      </label>
+      <label class="field">
+        <span data-i18n="assistant.baseUrl">Base URL</span>
+        <input id="assistantBaseUrl" type="url" placeholder="https://api.deepseek.com/v1" autocomplete="off">
+      </label>
+      <label class="field">
+        <span data-i18n="assistant.apiKey">API Key</span>
+        <input id="assistantApiKey" type="password" placeholder="sk-…" autocomplete="new-password">
+      </label>
+      <label class="field">
+        <span data-i18n="assistant.model">模型</span>
+        <input id="assistantModel" type="text" placeholder="deepseek-chat" autocomplete="off">
+      </label>
+      <div class="agent-row">
+        <label class="field"><span data-i18n="assistant.temperature">Temperature</span>
+          <input id="assistantTemperature" type="number" min="0" max="2" step="0.1" value="0.4">
+        </label>
+        <label class="field"><span data-i18n="assistant.maxTokens">Max tokens</span>
+          <input id="assistantMaxTokens" type="number" min="256" max="32768" step="256" value="4096">
+        </label>
+      </div>
+      <div class="assistant-setup-actions">
+        <button id="saveAssistantConfig" class="primary" data-i18n="assistant.save">保存设置</button>
+        <button id="testAssistantConfig" class="ghost" data-i18n="assistant.test">测试连接</button>
+      </div>
+      <div id="assistantConfigState" class="assistant-config-state muted small"></div>
+      <p class="muted small" data-i18n="assistant.configHint">支持 OpenAI 兼容的 /chat/completions 接口，模型需要支持 tools/function calling。Key 只保存在本机 assistant_config.json，不会发到别处。</p>
+      <button id="assistantMcpBtn" class="ghost assistant-mcp-btn" data-i18n="assistant.external">外部 Agent 接入</button>
+    </section>
+
+    <section id="assistantChatView" class="assistant-chat-view">
+      <div id="assistantMessages" class="assistant-messages"></div>
+      <div class="assistant-composer">
+        <textarea id="assistantInput" rows="3" placeholder="描述你想做的项目，或让我改当前镜头的提示词…" data-i18n-placeholder="assistant.placeholder"></textarea>
+        <div class="assistant-composer-foot">
+          <span class="muted small" data-i18n="assistant.boundary">助理只创建/修改草稿；生成由你点「一键提交」。</span>
+          <button id="assistantSend" class="primary" data-i18n="assistant.send">发送</button>
+        </div>
+      </div>
+    </section>
+  </aside>
+
+  <div id="modal" class="modal" hidden>
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <h2 data-i18n="newProject.title">新建项目草稿</h2>
+        <button id="cancelCreate" class="icon-btn" title="关闭" data-i18n-title="common.close">×</button>
+      </div>
+      <div class="modal-note" data-i18n="newProject.hint">先描述你想拍什么；创建后可以修改提示词和镜头参数，再点提交。</div>
+      <label class="field">
+        <span data-i18n="newProject.name">项目名</span>
+        <input id="newProjectTitle" placeholder="例如：雨夜外卖员" data-i18n-placeholder="newProject.namePlaceholder" autocomplete="off">
+      </label>
+      <label class="field">
+        <span data-i18n="newProject.description">项目简介（可选）</span>
+        <textarea id="newProjectDescription" class="meta-text" placeholder="用一两句话介绍这个项目…" data-i18n-placeholder="newProject.descriptionPlaceholder"></textarea>
+      </label>
+      <label class="field">
+        <span data-i18n="newProject.idea">你想拍什么</span>
+        <textarea id="newProjectIdea" class="agent-text" placeholder="例如：成年男性外卖员，雨夜，霓虹巷口；他停下电动车，抬头看向楼上的一盏暖灯。" data-i18n-placeholder="newProject.ideaPlaceholder"></textarea>
+      </label>
+      <div class="agent-row upload-row">
+        <label class="field">
+          <span data-i18n="newProject.refs">参考图（可选）</span>
+          <input id="newProjectRefs" type="file" multiple accept="image/png,image/jpeg,image/webp">
+        </label>
+        <label class="field">
+          <span data-i18n="newProject.previz">白模 / previz（可选）</span>
+          <input id="newProjectPreviz" type="file" multiple accept=".mp4,.mov,.webm,.m4v,.json">
+        </label>
+      </div>
+      <div class="agent-row">
+        <label class="field"><span data-i18n="agent.duration">时长</span>
+          <select id="newProjectDuration">
+            <option value="5">5s</option>
+            <option value="10">10s</option>
+            <option value="15">15s</option>
+          </select>
+        </label>
+        <label class="field"><span data-i18n="agent.aspect">画幅</span>
+          <select id="newProjectAspect">
+            <option value="16:9" data-i18n="agent.aspectWide">16:9 横屏</option>
+            <option value="9:16" data-i18n="agent.aspectTall">9:16 竖屏</option>
+          </select>
+        </label>
+        <label class="field"><span data-i18n="agent.quality">质量</span>
+          <select id="newProjectQuality">
+            <option value="fast" data-i18n="agent.qualityFast">快</option>
+            <option value="standard" selected data-i18n="agent.qualityStandard">标准</option>
+            <option value="high" data-i18n="agent.qualityHigh">高</option>
+          </select>
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button id="createProject" class="primary" data-i18n="newProject.createDraft">创建草稿</button>
+      </div>
+      <div id="modalMsg" class="muted small"></div>
+    </div>
+  </div>
+
+  <div id="projectMetaModal" class="modal" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 data-i18n="project.editTitle">编辑项目信息</h2>
+        <button id="closeProjectMeta" class="icon-btn" title="关闭" data-i18n-title="common.close">×</button>
+      </div>
+      <label class="field">
+        <span data-i18n="project.title">项目名</span>
+        <input id="projectTitleInput" placeholder="例如：独角兽拳击赛" data-i18n-placeholder="project.titlePlaceholder" autocomplete="off">
+      </label>
+      <label class="field">
+        <span data-i18n="project.description">项目简介</span>
+        <textarea id="projectDescriptionInput" class="meta-text" placeholder="用一两句话介绍这个项目…" data-i18n-placeholder="project.descriptionPlaceholder"></textarea>
+      </label>
+      <div class="modal-actions">
+        <button id="saveProjectMeta" class="primary" data-i18n="project.save">保存</button>
+      </div>
+      <div id="projectMetaMsg" class="muted small"></div>
+    </div>
+  </div>
+
+  <div id="shotSettingsModal" class="modal" hidden>
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <h2 data-i18n="shot.editTitle">编辑镜头参数</h2>
+        <button id="closeShotSettings" class="icon-btn" title="关闭" data-i18n-title="common.close">×</button>
+      </div>
+      <div class="agent-row">
+        <label class="field"><span data-i18n="shot.mode">路线</span>
+          <select id="editShotMode">
+            <option value="t2v">T2V</option>
+            <option value="ref2va">Ref2VA</option>
+          </select>
+        </label>
+        <label class="field"><span data-i18n="shot.resolution">画幅</span>
+          <input id="editShotResolution" list="resolutionPresets" placeholder="1344x768" autocomplete="off">
+          <datalist id="resolutionPresets">
+            <option value="1344x768"></option>
+            <option value="768x1344"></option>
+            <option value="640x352"></option>
+            <option value="352x640"></option>
+          </datalist>
+        </label>
+        <label class="field"><span data-i18n="shot.frames">请求帧数</span>
+          <input id="editShotLength" type="number" min="1" max="1000" step="1" list="editFramePresets" placeholder="124">
+          <datalist id="editFramePresets">
+            <option value="124" label="5s"></option>
+            <option value="244" label="10s"></option>
+            <option value="362" label="15s"></option>
+          </datalist>
+        </label>
+      </div>
+      <div class="agent-row">
+        <label class="field"><span data-i18n="settings.seed">seed</span>
+          <input id="editShotSeed" type="number" step="1">
+        </label>
+        <label class="field"><span data-i18n="shot.template">模板</span>
+          <input id="editShotTemplate" autocomplete="off">
+        </label>
+        <label class="field"><span data-i18n="shot.profile">profile</span>
+          <select id="editShotProfile">
+            <option value="" data-i18n="shot.profileDefault">默认（4 步）</option>
+            <option value="fast" data-i18n="shot.profileFast">fast · 4 步</option>
+            <option value="balanced" data-i18n="shot.profileBalanced">balanced · 6 步</option>
+            <option value="quality" data-i18n="shot.profileQuality">quality · 8 步</option>
+          </select>
+        </label>
+      </div>
+      <div class="field">
+        <span data-i18n="shot.refs">参考图</span>
+        <div id="editShotRefs" class="ref-grid"></div>
+        <p class="muted small" data-i18n="shot.refsHint">勾选要用的参考图，然后点「保存镜头参数」生效。</p>
+      </div>
+      <div class="modal-actions">
+        <button id="saveShotSettings" class="primary" data-i18n="shot.save">保存镜头参数</button>
+      </div>
+      <div id="shotSettingsMsg" class="muted small"></div>
+    </div>
+  </div>
+
+  <div id="agentModal" class="modal" hidden>
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <h2 data-i18n="agent.title">Agent 编译</h2>
+        <button id="closeAgent" class="icon-btn" title="关闭" data-i18n-title="common.close">×</button>
+      </div>
+      <div class="agent-form">
+        <label class="field">
+          <span data-i18n="agent.idea">想法</span>
+          <textarea id="agentIdea" class="agent-text" placeholder="例如：成年角色，雨夜巷口，暖黄窗光与冷蓝街灯对比；她停下脚步，抬头看向楼上的灯。" data-i18n-placeholder="agent.ideaPlaceholder"></textarea>
+        </label>
+        <label class="field">
+          <span data-i18n="agent.prompt">提示词（可选；留空则生成六字段骨架）</span>
+          <textarea id="agentPrompt" class="agent-text" placeholder="如果你已经有一版 prompt，直接贴在这里，编译时会原样使用。" data-i18n-placeholder="agent.promptPlaceholder"></textarea>
+        </label>
+        <div class="field">
+          <span data-i18n="agent.refs">参考图</span>
+          <div id="agentRefs" class="ref-grid"></div>
+        </div>
+        <label class="field">
+          <span data-i18n="agent.previz">白模 / previz</span>
+          <select id="agentPreviz"></select>
+        </label>
+        <div class="agent-row">
+          <label class="field"><span data-i18n="agent.duration">时长</span>
+            <select id="agentDuration">
+              <option value="5">5s</option>
+              <option value="10">10s</option>
+              <option value="15">15s</option>
+            </select>
+          </label>
+          <label class="field"><span data-i18n="agent.aspect">画幅</span>
+            <select id="agentAspect">
+              <option value="16:9" data-i18n="agent.aspectWide">16:9 横屏</option>
+              <option value="9:16" data-i18n="agent.aspectTall">9:16 竖屏</option>
+            </select>
+          </label>
+          <label class="field"><span data-i18n="agent.quality">质量</span>
+            <select id="agentQuality">
+              <option value="fast" data-i18n="agent.qualityFast">快</option>
+              <option value="standard" selected data-i18n="agent.qualityStandard">标准</option>
+              <option value="high" data-i18n="agent.qualityHigh">高</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="compileAgent" class="primary" data-i18n="agent.compile">编译镜头卡</button>
+      </div>
+      <div id="agentMsg" class="muted small">只决定路线、模板、画幅、帧数和参考槽位；提示词会先生成骨架，提交前可改。</div>
+    </div>
+  </div>
+
+  <div id="agentApiModal" class="modal" hidden>
+    <div class="modal-card wide agent-connect">
+      <div class="modal-head">
+        <h2 data-i18n="agentApi.title">Agent 接入</h2>
+        <button id="closeAgentApi" class="icon-btn" title="关闭" data-i18n-title="common.close">×</button>
+      </div>
+      <div class="modal-note" data-i18n="agentApi.hint">工作台是一个 MCP 工具服务器。ZCode 或任何支持 MCP 的 agent 连上后，会直接获得 h3_* 工具：列项目、建草稿、改提示词、改镜头、提交、查任务。</div>
+      <div class="agent-connect-status">
+        <span class="badge" id="agentConnectMode">MCP · stdio</span>
+        <span class="muted small" id="agentConnectMeta"></span>
+      </div>
+      <div class="tabs agent-connect-tabs">
+        <button class="active" data-agent-tab="zcode" data-i18n="agentApi.zcodeTab">ZCode / MCP</button>
+        <button data-agent-tab="http" data-i18n="agentApi.httpTab">HTTP API</button>
+      </div>
+      <section class="agent-connect-panel" data-agent-panel="zcode">
+        <div class="agent-connect-label" data-i18n="agentApi.zcodeLabel">本工作区配置（.zcode/config.json）</div>
+        <pre id="agentMcpConfig" class="api-pre"></pre>
+        <div class="api-line">
+          <code id="agentMcpCommand"></code>
+          <button id="copyAgentMcp" class="ghost" data-i18n="agentApi.copyMcp">复制 MCP 配置</button>
+        </div>
+        <div class="agent-connect-actions">
+          <button id="copyAgentPrompt" class="ghost" data-i18n="agentApi.copyPrompt">复制接入指令</button>
+          <a id="openAgentsMd" class="ghost" href="/AGENTS.md" target="_blank" data-i18n="agentApi.openAgents">打开 AGENTS.md</a>
+        </div>
+        <p class="muted small" data-i18n="agentApi.restartHint">新开一个 ZCode 会话后，工具会以 mcp__h3lite__* 出现；其他 MCP 客户端把上面的 JSON 加进自己的配置即可。</p>
+      </section>
+      <section class="agent-connect-panel" data-agent-panel="http" hidden>
+        <div class="api-line">
+          <code id="agentApiUrl">http://127.0.0.1:8765/api/agent/schema</code>
+          <button id="copyAgentApi" class="ghost" data-i18n="agentApi.copy">复制地址</button>
+        </div>
+        <pre id="agentApiSchema" class="api-pre"></pre>
+        <p class="muted small" data-i18n="agentApi.httpHint">没有 MCP 的自定义客户端可用 HTTP API；有 MCP 时优先用工具。</p>
+      </section>
+    </div>
+  </div>
+
+  <div id="renameJobModal" class="modal" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 data-i18n="job.renameTitle">重命名任务</h2>
+        <button id="closeRenameJob" class="icon-btn" title="关闭" data-i18n-title="common.close">×</button>
+      </div>
+      <div class="modal-note" data-i18n="job.renameHint">只改最近任务里显示的名称，不影响项目、镜头和生成结果。</div>
+      <label class="field">
+        <span data-i18n="job.nameLabel">任务名</span>
+        <input id="renameJobInput" maxlength="80" autocomplete="off" placeholder="例如：硬汉近景 take 2" data-i18n-placeholder="job.namePlaceholder">
+      </label>
+      <div class="modal-actions">
+        <button id="saveJobName" class="primary" data-i18n="job.renameSave">保存</button>
+      </div>
+      <div id="renameJobMsg" class="muted small"></div>
+    </div>
+  </div>
+
+  <div id="takeCompareModal" class="modal take-compare-modal" hidden>
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <h2 data-i18n="take.compareTitle">并排比较 Take</h2>
+        <button id="closeTakeCompare" class="icon-btn" title="关闭" data-i18n-title="common.close">×</button>
+      </div>
+      <div class="modal-note" data-i18n="take.compareHint">选 2～4 条并排播放；采用状态只改显示，不删其他 Take。</div>
+      <div id="takeCompareGrid" class="take-compare-grid"></div>
+    </div>
+  </div>
+
+  <div id="deleteTakeModal" class="modal" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 data-i18n="take.deleteTitle">删除 Take</h2>
+        <button id="cancelDeleteTake" class="icon-btn" title="关闭" data-i18n-title="common.close">×</button>
+      </div>
+      <div class="modal-note" data-i18n="take.deleteHint">删除后这条 Take 不再出现在列表；不会影响其他 Take。</div>
+      <label class="take-compare-check">
+        <input id="deleteTakeFile" type="checkbox">
+        <span data-i18n="take.deleteFile">同时删除成片和接触表文件（不可恢复）</span>
+      </label>
+      <div class="modal-actions">
+        <button id="confirmDeleteTake" class="primary danger" data-i18n="take.deleteConfirm">删除</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="assetModal" class="modal asset-modal" hidden>
+    <div class="asset-detail">
+      <div id="assetPreview" class="asset-preview"></div>
+      <aside class="asset-panel">
+        <div class="asset-panel-head">
+          <span id="assetKind" class="badge"></span>
+          <button id="closeAsset" class="icon-btn" title="关闭" data-i18n-title="common.close">×</button>
+        </div>
+        <h2 id="assetTitle"></h2>
+        <div id="assetMeta" class="asset-meta"></div>
+        <div class="asset-section">
+          <h3 data-i18n="asset.usedBy">被哪些镜头使用</h3>
+          <div id="assetUsedBy" class="used-by-list"></div>
+        </div>
+        <div class="asset-section">
+          <h3 data-i18n="asset.related">相关资产</h3>
+          <div id="assetRelated" class="related-grid"></div>
+        </div>
+        <button id="assetOpenShot" class="primary" data-i18n="asset.openShot">打开镜头</button>
+      </aside>
+    </div>
+  </div>
+
+  <div id="queueScrim" class="queue-scrim" hidden></div>
+  <aside id="queueDrawer" class="queue-drawer" hidden aria-label="任务队列">
+    <header class="queue-head">
+      <div>
+        <div class="eyebrow" data-i18n="queue.eyebrow">本地执行</div>
+        <h2 data-i18n="queue.title">任务队列</h2>
+      </div>
+      <button id="closeQueue" class="icon-btn" title="关闭" data-i18n-title="common.close">×</button>
+    </header>
+    <div id="queueSummary" class="queue-summary"></div>
+    <div class="queue-sections">
+      <section>
+        <h3><span data-i18n="queue.active">运行中</span><b id="queueActiveCount"></b></h3>
+        <div id="queueActive" class="queue-list"></div>
+      </section>
+      <section>
+        <h3><span data-i18n="queue.failed">失败 / 中断</span><b id="queueFailedCount"></b></h3>
+        <div id="queueFailed" class="queue-list"></div>
+      </section>
+      <section>
+        <h3><span data-i18n="queue.done">最近完成</span><b id="queueDoneCount"></b></h3>
+        <div id="queueDone" class="queue-list"></div>
+      </section>
+    </div>
+  </aside>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

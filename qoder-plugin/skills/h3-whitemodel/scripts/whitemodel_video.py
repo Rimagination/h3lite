@@ -13,6 +13,7 @@ OUTDIR = arg("--outdir", r"E:\Blender\wm_anim")
 W, H = [int(v) for v in (arg("--res", "1344x768").split("x"))]
 FPS = int(arg("--fps", "24"))
 FRAMES = int(arg("--frames", "72"))
+SAVE_BLEND = arg("--save-blend")
 os.makedirs(OUTDIR, exist_ok=True)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -281,6 +282,9 @@ sc.display.shading.show_cavity = True
 sc.render.resolution_x = W
 sc.render.resolution_y = H
 sc.render.image_settings.file_format = 'PNG'
+if SAVE_BLEND:
+    bpy.ops.wm.save_as_mainfile(filepath=SAVE_BLEND)
+    print("WHITEMODEL_BLEND", SAVE_BLEND, flush=True)
 
 for f in range(FRAMES):
     t = f / max(FRAMES - 1, 1)

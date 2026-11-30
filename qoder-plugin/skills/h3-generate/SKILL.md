@@ -142,6 +142,23 @@ python scripts/h3_generate.py `
 - `--ref-video` 只对 `MiniMaxH3ReferenceToVideo` 工作流有效；I2VA/FL2VA 会拒绝。
 - `--dry-run` 可看自动新增的 LoadVideo/GetVideoComponents 节点。
 
+### 从 previz manifest 直接取代理
+
+`h3-whitemodel` 的多机位批渲染会产出 `previz_manifest.json`；`--previz-manifest` 直接取其中的 `proxy`（没有则 `master`），不用手工拼路径：
+
+```powershell
+python scripts/h3_generate.py `
+  --workflow-template h3_c_ref2va768 `
+  --prompt-file prompts/shot05.txt `
+  --previz-manifest D:\work\multicam\previz_manifest.json --previz-shot s02 `
+  --ref-image <face.png> --ref-image <body.png> `
+  --component-set auto --watch --json
+```
+
+- 与 `--ref-video` 互斥；多 shot manifest 必须给 `--previz-shot`，单 shot 可省略。
+- 取 `outputs.proxy` 优先；没有 proxy 才回退 `master`。manifest 有 `sha256` 时先校验再 staged。
+- `--previz-manifest` 默认检查代理规格（12 fps / 864×480 / SAR 1:1 / 无音轨）；`--strict-proxy` 直接失败，`--no-proxy-check` 跳过。
+
 ## 双角色复刻（Preprocessor Map + Regional）
 
 保留原片场景、机位和表演轨迹并替换两位角色时，使用 Character Swap Preprocessor Map + DWPose + SAM subject map + `BFSH3RegionalReferenceAttention`，不要套用单角色 `body_swap`。

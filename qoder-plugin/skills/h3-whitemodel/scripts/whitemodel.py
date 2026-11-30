@@ -11,6 +11,7 @@ def arg(k, d=None):
 OUT = arg("--out", r"E:\Blender\whitemodel_out.png")
 W, H = [int(v) for v in (arg("--res", "1344x768").split("x"))]
 POSE = arg("--pose", "fight_pair")
+SAVE_BLEND = arg("--save-blend")
 
 # ---------- clean scene ----------
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -167,5 +168,8 @@ sc.render.resolution_x = W
 sc.render.resolution_y = H
 sc.render.filepath = OUT
 sc.render.image_settings.file_format = 'PNG'
+if SAVE_BLEND:
+    bpy.ops.wm.save_as_mainfile(filepath=SAVE_BLEND)
+    print("WHITEMODEL_BLEND", SAVE_BLEND, flush=True)
 bpy.ops.render.render(write_still=True)
 print("WHITEMODEL_OK", OUT, W, H, POSE)

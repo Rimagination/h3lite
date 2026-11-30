@@ -30,6 +30,8 @@
 | **批量 showrunner** | 一次校验、逐镜 queue-only、逐镜验证、`--resume/--only/--force` |
 | **原生参考视频** | `--ref-video` 自动接 `LoadVideo → GetVideoComponents → ref_videos.ref_video_N` |
 | **白模预演** | 静态白模、单镜白模视频、室内三镜 previz、12fps proxy、360° 环绕、上下对比 QA |
+| **白模配色边界** | 纯灰/双灰/双色/交换四组实测：颜色不是身份通道，H3 按提示词+参考图重新上色；默认中性灰，彩色仅用于人眼看 previz |
+| **ShotSpec 镜头库** | 景别/角度/运镜/焦段参数化；跟随目标与真过肩；同一场景多机位批渲染；每镜 master/proxy/contact + 3 列总览网格 + `previz_manifest.json`；`--preview` 一帧预览、`previz_diff` 版本对比；`h3-generate` 和 showrunner 都支持 `--previz-manifest/--previz-shot` 直接取代理 |
 | **Blender 集成** | headless bpy + 可选 `mcp-for-blender`；`blender_scene_snapshot.py --audit` 场景门禁 |
 | **FaceRefine 经验** | 实验性修脸记录、已知 bug、指标与止损线；明确不默认套、不承诺完美 |
 | **final-lite 画布** | 1184×672 / 1152×640 三臂 A/B；1184 单镜约 −40% 墙钟，未晋升 auto |
@@ -41,10 +43,10 @@
 |---|---|---|
 | `h3-workstation` | 安装、迁移、体检、修复、显存/页面文件、清理 | 环境报告、启动命令、组件集选择 |
 | `h3-prompt` | 写/改/诊断 H3 提示词、人物声音不一致 | 三字段/六字段提示词 + 预检清单 |
-| `h3-director` | 短剧、多镜、分镜、连续角色、原生台词、声音圣经 | 分镜表、关键帧计划、连续性锚点 |
+| `h3-director` | 短剧、多镜、分镜、连续角色、原生台词、声音圣经、分镜表↔ShotSpec | 分镜表、关键帧计划、连续性锚点、shot list |
 | `h3-generate` | 渲染、重跑、查进度、接音色参考、开拍前合同与 show 校验 | 已验证 mp4 + manifest + 通过校验的 show.json |
-| `h3-post` | 拼接、字幕、响度、声音一致性审计、放大、交付 | 成片 + 字幕 + QA 回执 |
-| `h3-whitemodel` | 白模、blockout、previz、运动/相机参考、白模直喂 Ref2VA、检查环绕运镜、白模与 H3 节奏不一致 | 白模静帧 / 白模视频 / 12fps motion proxy / 上下对比 QA |
+| `h3-post` | 拼接、字幕、响度、声音一致性审计、放大、交付、交付溯源 | 成片 + 字幕 + QA 回执 + provenance.json |
+| `h3-whitemodel` | 白模、blockout、previz、运动/相机参考、白模直喂 Ref2VA、检查环绕运镜、白模与 H3 节奏不一致、白模配色/颜色区分角色、镜头库/多机位/景别运镜参数化 | 白模静帧 / 白模视频 / 12fps motion proxy / 上下对比 QA / 配色边界 / previz manifest |
 
 ## 安装与升级
 

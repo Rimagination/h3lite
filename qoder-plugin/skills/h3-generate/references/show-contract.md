@@ -133,6 +133,26 @@
 - 动作 LoRA 只能走自定义 API 图；Set C 图没有动作 LoRA 槽位。
 - 视频 VAE 可选 `defaults.video_vae` 或镜头级 `video_vae`。Set C 默认 Sol INT8；若 `h3_grid_check.py` 判 `suspected`，最终交付镜头改为 `minimax_h3_video_vae_fp16.safetensors`，showrunner 会传 `--video-vae`，其余参数不动。
 
+### 6.1 previz manifest（多机位白模）
+
+`h3-whitemodel` 多机位批渲染产出 `previz_manifest.json` 后，show.json 顶层写 `previz_manifest`，镜头写 `previz_shot`：
+
+```json
+{
+  "previz_manifest": "refs/previz_manifest.json",
+  "shots": [{
+    "id": "s02",
+    "previz_shot": "s02",
+    "white_model": {"source": "refs/wm_s02_master.mp4", "version": "wm_v3"}
+  }]
+}
+```
+
+- showrunner 从 manifest 取该镜 `outputs.proxy`（没有则 `master`），校验 SHA-256，然后把 `--previz-manifest/--previz-shot` 传给 `h3_generate`；不需要再写 `white_model.proxy`。
+- `white_model.source` 和 `white_model.version` 仍必填；`proxy` 可省略，若同时写则必须与 manifest 解析结果一致。
+- 多 shot manifest 必须写 `previz_shot`；单 shot manifest 可省略，但建议写。
+- 提交前会检查代理规格（12 fps / 864×480 / SAR 1:1 / 无音轨）；`--strict-proxy` 可把警告升级为失败。
+
 ## 7. 预览阶梯
 
 不要在最终画布上试故事：
@@ -199,6 +219,7 @@
 - 批量：`python scripts/h3_showrunner.py --spec <show.json> --strict --check-sha --output-dir <ComfyUI/output> --comfyui <ComfyUI>`。一次校验、逐镜 `--queue-only` 提交、逐镜验证，状态写 `show_manifest.json`。
 - 单镜：`python scripts/h3_generate.py --show-spec <show.json> ...` 在提交前自动跑同一套合同校验；`--show-strict` 把 warning 也判失败。
 - 白模镜头把 `white_model.proxy` 写进 `show.json`；showrunner 会作为 `--ref-video` 提交，并需要 `--comfyui` 把代理 staged 进 `input/`。`white_model.source` 只用于审片和版本核对，不送 H3。
+- 多机位项目用顶层 `previz_manifest` + 镜头 `previz_shot`；showrunner 直接取 manifest 代理并传 `--previz-manifest/--previz-shot`，`white_model.proxy` 可省略。
 
 ## 开拍前检查清单
 

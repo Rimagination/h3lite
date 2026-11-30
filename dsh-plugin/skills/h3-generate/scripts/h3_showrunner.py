@@ -26,6 +26,7 @@ import time
 from typing import Any
 
 from h3_paths import find_comfyui
+import h3_previz
 
 SCRIPTS = Path(__file__).resolve().parent
 GENERATE = SCRIPTS / "h3_generate.py"
@@ -144,22 +145,48 @@ def build_generate_command(
     project_root: Path,
     args: argparse.Namespace,
     run_root: Path,
+    previz_manifest: dict[str, Any] | None = None,
+    previz_manifest_path: Path | None = None,
 ) -> tuple[list[str] | None, str | None, dict[str, Any]]:
     merged = _merge(defaults, shot)
     shot_id = str(merged.get("id") or shot.get("id") or "").strip()
     if not shot_id:
         return None, "shot is missing id", merged
     white_model = merged.get("white_model")
+    previz_shot = merged.get("previz_shot")
+    if previz_shot in (None, "") and previz_manifest is not None:
+        manifest_shots = previz_manifest.get("shots") or []
+        if len(spec.get("shots") or []) == 1 and len(manifest_shots) == 1:
+            previz_shot = manifest_shots[0].get("shot_id")
     ref_video_path: Path | None = None
+    if previz_shot not in (None, ""):
+        if previz_manifest is None or previz_manifest_path is None:
+            return None, f"{shot_id}: previz_shot requires spec.previz_manifest", merged
+        try:
+            resolved = h3_previz.resolve_shot(
+                previz_manifest,
+                str(previz_shot),
+                manifest_path=previz_manifest_path,
+            )
+        except h3_previz.PrevizError as exc:
+            return None, f"{shot_id}: previz_shot: {exc}", merged
+        ref_video_path = Path(resolved["path"])
+        if not args.comfyui:
+            return None, f"{shot_id}: --comfyui is required for previz reference video staging", merged
     if white_model:
         if not isinstance(white_model, dict):
             return None, f"{shot_id}: white_model must be an object", merged
         proxy_value = white_model.get("proxy")
-        if not proxy_value:
-            return None, f"{shot_id}: white_model.proxy is missing", merged
-        ref_video_path = _resolve(project_root, str(proxy_value))
-        if ref_video_path is None or not ref_video_path.is_file():
-            return None, f"{shot_id}: white model proxy not found: {ref_video_path}", merged
+        proxy_path = _resolve(project_root, str(proxy_value)) if proxy_value not in (None, "") else None
+        if proxy_path is not None and not proxy_path.is_file():
+            return None, f"{shot_id}: white model proxy not found: {proxy_path}", merged
+        if ref_video_path is not None:
+            if proxy_path is not None and proxy_path.resolve() != ref_video_path.resolve():
+                return None, f"{shot_id}: white_model.proxy and previz_shot resolve to different files", merged
+        elif proxy_path is None:
+            return None, f"{shot_id}: white_model.proxy is missing (or set previz_shot)", merged
+        else:
+            ref_video_path = proxy_path
         if not args.comfyui:
             return None, f"{shot_id}: --comfyui is required for white_model reference video staging", merged
 
@@ -219,7 +246,9 @@ def build_generate_command(
         if path is None or not path.is_file():
             return None, f"{shot_id}: ref audio not found: {path}", merged
         command.extend(["--ref-audio", str(path)])
-    if ref_video_path is not None:
+    if previz_shot not in (None, "") and previz_manifest_path is not None:
+        command.extend(["--previz-manifest", str(previz_manifest_path), "--previz-shot", str(previz_shot)])
+    elif ref_video_path is not None:
         command.extend(["--ref-video", str(ref_video_path)])
     for key, flag in (("first_frame", "--first-frame"), ("last_frame", "--last-frame")):
         value = merged.get(key)
@@ -346,6 +375,19 @@ def main() -> int:
         print("ERROR: show spec has no shots", file=sys.stderr)
         return 2
     defaults = spec.get("defaults") if isinstance(spec.get("defaults"), dict) else {}
+    previz_manifest_value = spec.get("previz_manifest", defaults.get("previz_manifest"))
+    previz_manifest_path = (
+        _resolve(project_root, str(previz_manifest_value))
+        if previz_manifest_value not in (None, "")
+        else None
+    )
+    previz_manifest = None
+    if previz_manifest_path is not None:
+        try:
+            _, previz_manifest = h3_previz.load_manifest(previz_manifest_path)
+        except h3_previz.PrevizError as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            return 2
     selected = _selected_shots(shots, args.only)
     if not selected:
         print("ERROR: --only matched no shots", file=sys.stderr)
@@ -400,6 +442,8 @@ def main() -> int:
             project_root=project_root,
             args=args,
             run_root=run_root,
+            previz_manifest=previz_manifest,
+            previz_manifest_path=previz_manifest_path,
         )
         if error or command is None:
             failures.append(f"{shot_id}: {error}")

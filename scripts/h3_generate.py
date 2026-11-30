@@ -1071,6 +1071,11 @@ def resolve_output_paths(record: dict[str, Any], output_dir: Path | None) -> lis
     paths: list[Path] = []
     seen: set[str] = set()
     for entry in output_entries(record["outputs"]):
+        # ComfyUI history also lists LoadVideo/LoadImage previews as "input"
+        # entries. Only SaveVideo's "output" entries are real render results.
+        entry_type = entry.get("type")
+        if isinstance(entry_type, str) and entry_type != "output":
+            continue
         filename = entry["filename"]
         subfolder = str(entry.get("subfolder", ""))
         candidate = output_dir / subfolder / filename

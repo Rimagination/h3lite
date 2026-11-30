@@ -26,6 +26,7 @@ from urllib.request import Request, urlopen
 
 from h3_plan import parse_resolution
 from h3_paths import find_comfyui, normalize_windows_path
+import h3_previz
 from h3_anchor import anchor_summary, build_anchor_sheet, write_anchor_sheet
 
 
@@ -894,6 +895,14 @@ def _sha256_file(path: Path) -> str | None:
     return digest.hexdigest()
 
 
+def resolve_previz_reference(manifest_path: str, shot_id: str | None = None) -> dict[str, Any]:
+    """Resolve the proxy (or master) video for one shot in a previz manifest."""
+    try:
+        return h3_previz.resolve_reference(manifest_path, shot_id)
+    except h3_previz.PrevizError as exc:
+        raise RuntimeError(str(exc)) from exc
+
+
 def default_run_root(output_dir: Path | None) -> Path | None:
     if output_dir is None:
         return None
@@ -1000,6 +1009,9 @@ def create_run_manifest(
         "reference_images": list(getattr(args, "ref_image", None) or []),
         "reference_audios": list(getattr(args, "ref_audio", None) or []),
         "reference_videos": list(getattr(args, "ref_video", None) or []),
+        "previz_manifest": str(normalize_windows_path(args.previz_manifest).resolve()) if getattr(args, "previz_manifest", None) else None,
+        "previz_shot": getattr(args, "previz_shot", None),
+        "previz_reference": getattr(args, "previz_reference", None),
         "reference_inputs": reference_inputs or {},
         "anchor_sheet_path": str(anchor_sheet_path) if anchor_sheet else None,
         "anchor_summary": anchor_summary(anchor_sheet),
@@ -1371,6 +1383,11 @@ def resolve_output_paths(record: dict[str, Any], output_dir: Path | None) -> lis
     paths: list[Path] = []
     seen: set[str] = set()
     for entry in output_entries(record["outputs"]):
+        # ComfyUI history also lists LoadVideo/LoadImage previews as "input"
+        # entries. Only SaveVideo's "output" entries are real render results.
+        entry_type = entry.get("type")
+        if isinstance(entry_type, str) and entry_type != "output":
+            continue
         filename = entry["filename"]
         subfolder = str(entry.get("subfolder", ""))
         candidate = output_dir / subfolder / filename
@@ -1417,7 +1434,7 @@ def ffprobe(path: Path, comfyui: Path | None = None) -> dict[str, Any] | None:
         "-v",
         "error",
         "-show_entries",
-        "format=duration:stream=codec_type,codec_name,width,height,nb_frames,r_frame_rate,avg_frame_rate,channels,sample_rate",
+        "format=duration:stream=codec_type,codec_name,width,height,nb_frames,r_frame_rate,avg_frame_rate,channels,sample_rate,sample_aspect_ratio",
         "-of",
         "json",
         str(path),
@@ -1452,6 +1469,48 @@ def _frame_rate(stream: dict[str, Any]) -> float | None:
         if result is not None:
             return result
     return None
+
+
+def proxy_spec_issues(probe: dict[str, Any]) -> list[str]:
+    """Return human-readable problems with a white-model motion proxy."""
+    if probe.get("error"):
+        return [f"ffprobe: {probe['error']}"]
+    streams = probe.get("streams")
+    if not isinstance(streams, list):
+        return ["ffprobe returned no streams"]
+    video = next((stream for stream in streams if stream.get("codec_type") == "video"), None)
+    audio = [stream for stream in streams if stream.get("codec_type") == "audio"]
+    issues: list[str] = []
+    if video is None:
+        issues.append("no video stream")
+    else:
+        width, height = video.get("width"), video.get("height")
+        if width != 864 or height != 480:
+            issues.append(f"size {width}x{height}, expected 864x480")
+        fps = _frame_rate(video)
+        if fps is None or abs(fps - 12.0) > 0.2:
+            issues.append(f"fps {fps}, expected 12")
+        sar = video.get("sample_aspect_ratio")
+        if sar not in (None, "", "N/A", "1:1", "1/1"):
+            issues.append(f"SAR {sar}, expected 1:1")
+    if audio:
+        issues.append("audio stream present; the proxy should be silent")
+    return issues
+
+
+def check_previz_proxy(path: str | Path, comfyui: Path | None, *, strict: bool = False) -> list[str]:
+    target = normalize_windows_path(str(path))
+    probe = ffprobe(target, comfyui)
+    if probe is None:
+        return []
+    issues = proxy_spec_issues(probe)
+    if not issues:
+        return []
+    message = "previz proxy spec: " + "; ".join(issues)
+    if strict:
+        raise RuntimeError(message)
+    print("WARNING: " + message, file=sys.stderr)
+    return issues
 
 
 def verify_outputs(
@@ -1584,6 +1643,10 @@ def parse_args() -> argparse.Namespace:
         default=[],
         help="motion/camera reference video for Ref2VA; repeat for Video 1..3 (max 3); binds LoadVideo -> GetVideoComponents -> ref_videos.ref_video_N",
     )
+    parser.add_argument("--previz-manifest", help="previz_manifest.json from h3-whitemodel; uses its proxy as Video 1")
+    parser.add_argument("--previz-shot", help="shot_id inside the previz manifest; required when it has multiple shots")
+    parser.add_argument("--strict-proxy", action="store_true", help="fail when the previz proxy is not 12 fps / 864x480 / SAR 1:1 / silent")
+    parser.add_argument("--no-proxy-check", action="store_true", help="skip previz proxy spec checks")
     parser.add_argument("--anchor-file", help="optional JSON declaration of identity/continuity anchors")
     parser.add_argument("--output-dir", help="local ComfyUI output directory used for verification")
     parser.add_argument("--comfyui", help="ComfyUI root used by --resolve-models")
@@ -1626,6 +1689,16 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--show-spec", help="validate this show.json before submitting; abort on structural errors")
     parser.add_argument("--show-strict", action="store_true", help="with --show-spec, treat validator warnings as errors")
     args = parser.parse_args()
+    if args.previz_shot and not args.previz_manifest:
+        parser.error("--previz-shot requires --previz-manifest")
+    if args.previz_manifest:
+        if args.ref_video:
+            parser.error("--previz-manifest and --ref-video are mutually exclusive")
+        try:
+            args.previz_reference = resolve_previz_reference(args.previz_manifest, args.previz_shot)
+        except RuntimeError as exc:
+            parser.error(str(exc))
+        args.ref_video = [args.previz_reference["path"]]
     if args.length is not None and args.length > 362:
         parser.error(
             f"--length {args.length} exceeds the trained H3 range (124-362 frames). "
@@ -1686,6 +1759,16 @@ def main() -> int:
             comfyui_path, comfyui_source = find_comfyui(None, Path.cwd())
         if comfyui_path is not None:
             comfyui_path = comfyui_path.resolve()
+        if args.previz_manifest and not args.no_proxy_check:
+            try:
+                check_previz_proxy(
+                    args.previz_reference["path"],
+                    comfyui_path,
+                    strict=args.strict_proxy,
+                )
+            except RuntimeError as exc:
+                print(f"ERROR: {exc}", file=sys.stderr)
+                return 2
         requested_component_set = normalize_component_set(getattr(args, "component_set", "auto"))
         model_overrides = (
             resolve_model_overrides(workflow, comfyui_path, requested_component_set)
