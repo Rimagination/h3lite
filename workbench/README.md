@@ -4,6 +4,10 @@ A local-first AI video shot workbench for MiniMax H3 / ComfyUI.
 
 The workbench turns one project folder into shots, prompts, reference assets, takes, runs and a film view. ComfyUI stays in the background; you work with projects, shots and takes instead of node graphs.
 
+<p align="center">
+  <img src="../docs/workbench/workbench.png" alt="H3Lite Workbench project, shot and take view" width="100%">
+</p>
+
 > This repository contains code and documentation only. No generated videos, reference images, project folders or API keys are committed.
 
 ## Features

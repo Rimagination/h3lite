@@ -207,6 +207,10 @@ Start with the [example `show.json`](qoder-plugin/skills/h3-generate/assets/show
 
 ## Local workbench
 
+<p align="center">
+  <img src="docs/workbench/workbench.png" alt="H3Lite Workbench project, shot and take view" width="92%">
+</p>
+
 Manage your shots by project in your browser, from preparing prompts and references to choosing the takes you want to keep. ComfyUI runs generation on your computer.
 
 - **Prepare a shot.** Edit the six-field H3 prompt, drop in reference images or Blender previs, and set the duration, resolution, and seed.

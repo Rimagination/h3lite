@@ -208,6 +208,10 @@ python qoder-plugin/skills/h3-generate/scripts/h3_showrunner.py --spec projects/
 
 ## 本地工作台
 
+<p align="center">
+  <img src="docs/workbench/workbench.png" alt="H3Lite Workbench 项目、镜头与 Take 界面" width="92%">
+</p>
+
 在浏览器里按项目管理镜头，从提示词、参考图和白模预演一路做到选片。生成任务由本机 ComfyUI 执行。
 
 - **准备镜头**。编辑 H3 的六字段提示词，拖入参考图或 Blender 白模预演，设置时长、分辨率和种子。
