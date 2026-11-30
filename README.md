@@ -22,17 +22,6 @@
   <a href="#先看样片">看样片</a> · <a href="#快速开始">快速开始</a> · <a href="#硬件与模型">硬件与模型</a> · <a href="#blender-建模与预演">Blender 建模与预演</a> · <a href="#多镜头制作">短片生成工作流</a>
 </p>
 
-## 本地工作台
-
-`workbench/` 是一个本地网页工作台：项目 / 镜头 / Take / 参考图与白模 / 提交队列 / 成片预览，ComfyUI 只做后台执行。它只提交代码与文档，不包含任何生成素材、项目文件夹或密钥。
-
-```powershell
-cd workbench
-python server.py --port 8765 --open
-```
-
-详见 [workbench/README.md](workbench/README.md)。
-
 <a name="先看样片"></a>
 
 ## <img src="assets/readme/section-01-samples.webp" width="100%" alt="01 先看样片">
@@ -216,6 +205,23 @@ python qoder-plugin/skills/h3-generate/scripts/h3_showrunner.py --spec projects/
 从 [`show.json` 示例](qoder-plugin/skills/h3-generate/assets/show.example.json)和[多镜项目规范](qoder-plugin/skills/h3-generate/references/show-contract.md)开始。
 
 </details>
+
+## 本地工作台
+
+在浏览器里按项目管理镜头，从提示词、参考图和白模预演一路做到选片。生成任务由本机 ComfyUI 执行。
+
+- **准备镜头**。编辑 H3 的六字段提示词，拖入参考图或 Blender 白模预演，设置时长、分辨率和种子。
+- **生成与选片**。提交镜头后查看队列和预览。每次成功生成保存为一个 Take，可把同一镜头的多个结果并排比较，再标记采用的版本。
+- **接着拍下一镜**。用已生成镜头的末尾画面建立下一镜草稿，方便做连续镜头。
+
+在 Windows 上准备 Python 3.10+，启动已配置 MiniMax H3 模型和工作流的 ComfyUI。然后在仓库根目录运行以下命令，把示例路径换成你的 ComfyUI 目录。
+
+```powershell
+$env:H3_WORKBENCH_COMFYUI = 'D:\AI\ComfyUI'
+python .\workbench\server.py --port 8765 --open
+```
+
+浏览器会打开 `http://127.0.0.1:8765/`。项目存放位置、ComfyUI 地址和 MCP 接入见[工作台使用指南](workbench/README.md)。
 
 ## 文档与许可
 

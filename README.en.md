@@ -205,6 +205,23 @@ Start with the [example `show.json`](qoder-plugin/skills/h3-generate/assets/show
 
 </details>
 
+## Local workbench
+
+Manage your shots by project in your browser, from preparing prompts and references to choosing the takes you want to keep. ComfyUI runs generation on your computer.
+
+- **Prepare a shot.** Edit the six-field H3 prompt, drop in reference images or Blender previs, and set the duration, resolution, and seed.
+- **Generate and select takes.** Submit a shot, track it in the queue, and preview the result. Each successful run is saved as a take. Compare takes side by side and mark the one you want to use.
+- **Start the next shot.** Use the ending frames of a generated take to draft the next shot and maintain continuity.
+
+On Windows, use Python 3.10+ and start ComfyUI with the MiniMax H3 models and workflows configured. Run the following from the repository root, replacing the example path with your ComfyUI directory.
+
+```powershell
+$env:H3_WORKBENCH_COMFYUI = 'D:\AI\ComfyUI'
+python .\workbench\server.py --port 8765 --open
+```
+
+The workbench opens at `http://127.0.0.1:8765/`. See the [workbench guide](workbench/README.md) for project storage, the ComfyUI server address, and MCP setup.
+
 ## Documentation and license
 
 - [Models and nodes](qoder-plugin/skills/h3-workstation/references/component-sets.md) · [Deployment matrix](qoder-plugin/skills/h3-workstation/references/deployment-matrix.md) · [Upscaling and delivery](qoder-plugin/skills/h3-post/references/video-upscale.md)
