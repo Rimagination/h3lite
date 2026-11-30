@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <strong>中文</strong> | <a href="README.en.md">English</a> | <a href="https://github.com/Rimagination/h3lite/blob/v0.2.0/qoder-plugin/CHANGELOG.md#新能力">更新说明</a>
+  <strong>中文</strong> | <a href="README.en.md">English</a> | <a href="https://github.com/Rimagination/h3lite/blob/v0.2.1/qoder-plugin/CHANGELOG.md#新能力">更新说明</a>
 </p>
 
 **H3 Lite 让你在自己的电脑上制作有声 AI 视频。** 告诉 AI 助手你想拍什么，或给它一张图作为开场。助手会根据你的显卡选择合适的方案，用 MiniMax H3 生成带环境声、音效或对白的片段。想做一条多镜头短片，也可以用 H3 Lite 做分镜和预演，再逐镜生成和剪辑。
@@ -64,7 +64,7 @@
 | 你用什么 | 从哪里开始 |
 | --- | --- |
 | **Codex / Claude Code** | 单段视频从根目录的 [`SKILL.md`](SKILL.md) 开始，保留旁边的 `scripts/`、`references/` 和 `assets/`。需要完整制作流程时，从 [六个独立 Skill](qoder-plugin/skills/) 选用所需目录。 |
-| **Qoder** | 下载 [v0.2.0 插件 ZIP](https://github.com/Rimagination/h3lite/releases/download/v0.2.0/h3lite-0.2.0.zip)，按[安装说明](qoder-plugin/README.md#安装与升级)配置。 |
+| **Qoder** | 下载 [v0.2.1 插件 ZIP](https://github.com/Rimagination/h3lite/releases/download/v0.2.1/h3lite-0.2.1.zip)，按[安装说明](qoder-plugin/README.md#安装与升级)配置。 |
 | **DeepSeek Harness** | 下载或克隆仓库，在 **Plugins → Add plugin** 选择本地 `dsh-plugin` 目录。[接入说明](dsh-plugin/README.md#安装到-dsh) |
 | **标准 MCP 客户端** | 用 Node.js 启动随仓库提供的 MCP 服务，指向本机 ComfyUI。[启动与配置](dsh-plugin/README.md#可选标准-mcp) |
 

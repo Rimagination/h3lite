@@ -1,5 +1,41 @@
 # H3Lite 更新说明
 
+## 0.2.1（2026-11-30）— 本地工作台与 Take 工作流
+
+0.2.1 把 H3Lite 从“插件 + CLI”推进到可日常使用的本地工作台；生成链路、提示词合同和模型行为不变。
+
+### 新增
+
+| 项目 | 变化 |
+|---|---|
+| 本地工作台 | `workbench/`：项目 / 镜头 / Take / 参考图与白模 / 提交队列 / 成片预览；ComfyUI 只做后台执行 |
+| Take 工作流 | 每次成功出片保存为 Take；2～4 条并排比较、标记采用、基于某条重跑、删除（可选删文件）；重复提交不覆盖旧 Take |
+| 素材入口 | 新建项目或镜头资产页上传/拖拽参考图、白模视频、previz manifest；自动写入 `show.json` 并切换 Ref2VA |
+| 队列与恢复 | 同一时间一条任务、ComfyUI 队列守卫、取消、profile 动态超时、失败用 fast 重试；工作台重启后对账未结束任务 |
+| 接下一镜 | 取上一镜最后 20 帧抽成 chain 参考视频，追加新的 Ref2VA 镜头并复用参考/分辨率/profile |
+| Agent 接入 | 内置 AI 助理（OpenAI 兼容模型，仅建/改草稿）与 MCP 工具：项目、提示词、镜头、Take、队列、提交 |
+| 工作台文档 | 根 README / 英文 README / `workbench/README.md` 提供可直接交给 agent 的启动提示 |
+
+### 同期插件更新
+
+| 项目 | 变化 |
+|---|---|
+| ShotSpec / CameraRig | 景别、机位、运镜参数化；按主体高度与垂直视场标定距离 |
+| 多机位 previz | `whitemodel_multicam.py` 一场景多机位批渲染，输出 master/proxy/contact 与 3 列总览 |
+| previz manifest | 相机参数、帧数、fps、代理规格、SHA-256；`h3-generate` / showrunner 支持 `--previz-manifest` + `--previz-shot` |
+| ref-video 验收修复 | 只接受 ComfyUI `type == "output"`，避免把 `LoadVideo` 输入预览当成成片 |
+| 白模配色边界 | 四组颜色 A/B 与交换测试：颜色不是身份通道，默认中性灰 |
+| 分镜表 | `h3-director/scripts/shot_table.py` 支持分镜表 ↔ ShotSpec 双向转换，含过肩/前景主体参数 |
+
+### 安装
+
+- **Qoder**：下载本 Release 的 `h3lite-0.2.1.zip`，按插件安装说明配置。
+- **DeepSeek Harness**：使用 `dsh-plugin/` 的 `h3lite@0.2.1` bundle。
+- **其他 Agent / 工作台**：直接使用仓库里的 `workbench/`；完整启动提示见根 README。
+
+本 Release 不包含任何生成视频、参考图、项目文件夹、`jobs.json`、预览或密钥。
+
+
 ## 0.2.0（2026-11-26 更新）— 新任务路径、Blackwell 风险与 DSH 适配
 
 0.2.0 持续更新：处理 GitHub issue #19 与 #20；不改生成图、不改采样参数。

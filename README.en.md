@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="README.md">中文</a> | <strong>English</strong> | <a href="https://github.com/Rimagination/h3lite/blob/v0.2.0/qoder-plugin/CHANGELOG.md#新能力">更新说明</a>
+  <a href="README.md">中文</a> | <strong>English</strong> | <a href="https://github.com/Rimagination/h3lite/blob/v0.2.1/qoder-plugin/CHANGELOG.md#新能力">更新说明</a>
 </p>
 
 **H3 Lite lets you make AI videos with sound on your own computer.** Tell your AI assistant what you want to film or give it an image to start from. It will choose a workflow for your GPU and use MiniMax H3 to generate a clip with ambience, sound effects, or dialogue. For a short film, H3 Lite can also help you plan and preview shots, generate them one at a time, and edit them together.
@@ -64,7 +64,7 @@ Start on **Windows with an NVIDIA GPU**. H3 Lite runs ComfyUI on your computer a
 | Your assistant | Where to start |
 | --- | --- |
 | **Codex / Claude Code** | For a single clip, use the root [`SKILL.md`](SKILL.md) and keep its `scripts/`, `references/`, and `assets/` alongside it. For the full workflow, choose from the [six standalone skills](qoder-plugin/skills/). |
-| **Qoder** | Download the [v0.2.0 plugin ZIP](https://github.com/Rimagination/h3lite/releases/download/v0.2.0/h3lite-0.2.0.zip) and follow the [installation guide](qoder-plugin/README.md#安装与升级). |
+| **Qoder** | Download the [v0.2.1 plugin ZIP](https://github.com/Rimagination/h3lite/releases/download/v0.2.1/h3lite-0.2.1.zip) and follow the [installation guide](qoder-plugin/README.md#安装与升级). |
 | **DeepSeek Harness** | Download or clone the repository. In **Plugins → Add plugin**, select the local `dsh-plugin` directory. [Setup guide](dsh-plugin/README.md#安装到-dsh) |
 | **Standard MCP client** | Run the bundled MCP server with Node.js and point it at your ComfyUI installation. [Launch and configuration](dsh-plugin/README.md#可选标准-mcp) |
 
