@@ -16,6 +16,8 @@
   <strong>中文</strong> | <a href="README.en.md">English</a> | <a href="https://github.com/Rimagination/h3lite/blob/v0.2.1/qoder-plugin/CHANGELOG.md#新能力">更新说明</a>
 </p>
 
+**Generate video with audio locally using MiniMax H3 and ComfyUI.** Start with text or an opening frame. H3 Lite checks your GPU before selecting a workflow. Try one short shot with a single sound cue before planning a longer sequence.
+
 **H3 Lite 让你在自己的电脑上制作有声 AI 视频。** 告诉 AI 助手你想拍什么，或给它一张图作为开场。助手会根据你的显卡选择合适的方案，用 MiniMax H3 生成带环境声、音效或对白的片段。想做一条多镜头短片，也可以用 H3 Lite 做分镜和预演，再逐镜生成和剪辑。
 
 <p align="center">
