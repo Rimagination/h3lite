@@ -6,6 +6,8 @@
   </picture>
 </p>
 
+<div align="center">
+
 # H3 Lite
 
 <p align="center">
@@ -21,6 +23,8 @@
 <p align="center">
   <a href="#先看样片">看样片</a> · <a href="#快速开始">快速开始</a> · <a href="#硬件与模型">硬件与模型</a> · <a href="#blender-建模与预演">Blender 建模与预演</a> · <a href="#多镜头制作">短片生成工作流</a>
 </p>
+
+</div>
 
 <a name="先看样片"></a>
 

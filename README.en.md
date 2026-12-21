@@ -6,6 +6,8 @@
   </picture>
 </p>
 
+<div align="center">
+
 # H3 Lite
 
 <p align="center">
@@ -21,6 +23,8 @@
 <p align="center">
   <a href="#sample-clips">Sample clips</a> · <a href="#quick-start">Quick start</a> · <a href="#hardware-and-models">Hardware and models</a> · <a href="#blender-modeling-and-previs">Blender modeling and previs</a> · <a href="#production-workflow">Short film workflow</a>
 </p>
+
+</div>
 
 <a name="sample-clips"></a>
 
