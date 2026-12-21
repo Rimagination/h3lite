@@ -1,5 +1,3 @@
-# H3 Lite
-
 <p align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" type="image/webp" srcset="assets/readme/hero-still.webp">
@@ -7,6 +5,8 @@
     <img src="assets/readme/hero-desktop.webp" alt="H3 Lite 顶部动画，MiniMax H3 与 ComfyUI 本地视频生成" width="75%">
   </picture>
 </p>
+
+# H3 Lite
 
 <p align="center">
   <img src="assets/readme/badges.svg" alt="License MIT | Hosts Skill + MCP | Route Low-VRAM Fast" width="544">
