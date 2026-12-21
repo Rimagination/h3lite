@@ -13,10 +13,10 @@
 </p>
 
 <p align="center">
-  <a href="README.md">中文</a> | <strong>English</strong> | <a href="https://github.com/Rimagination/h3lite/blob/v0.2.1/qoder-plugin/CHANGELOG.md#新能力">更新说明</a>
+  <a href="README.md">中文</a> | <strong>English</strong> | <a href="https://github.com/Rimagination/h3lite/blob/v0.2.1/qoder-plugin/CHANGELOG.md#新能力">Release notes (Chinese)</a>
 </p>
 
-**H3 Lite lets you make AI videos with sound on your own computer.** Tell your AI assistant what you want to film or give it an image to start from. It will choose a workflow for your GPU and use MiniMax H3 to generate a clip with ambience, sound effects, or dialogue. For a short film, H3 Lite can also help you plan and preview shots, generate them one at a time, and edit them together.
+**Generate video with synchronized sound locally using MiniMax H3 and ComfyUI.** Start with a prompt or an opening frame. Check your GPU and model storage before rendering a five-second test. For longer projects, plan shots, preview the camera move and compare takes.
 
 <p align="center">
   <a href="#sample-clips">Sample clips</a> · <a href="#quick-start">Quick start</a> · <a href="#hardware-and-models">Hardware and models</a> · <a href="#blender-modeling-and-previs">Blender modeling and previs</a> · <a href="#production-workflow">Short film workflow</a>
@@ -92,6 +92,10 @@ impacts and the rolling sound. Leave out music. Return the MP4 path and check
 the duration, audio track, and motion.
 ```
 
+### Check the output
+
+Open the MP4 at normal speed and match each impact to a frame where the ball touches the ground. If the motion looks right but the clip is silent, check for an audio track before changing the prompt. For a second take, keep the camera and duration fixed and change only one detail.
+
 ### Decide what to give the model
 
 | What you want to control | What to give your assistant | Mode |
@@ -102,6 +106,16 @@ the duration, audio track, and motion.
 | Reuse a character, movement, or voice | At least one reference image, optional video or audio, and a role for each reference | `Ref2VA` |
 
 Try the [original first frame from the TV scene](assets/examples/h3lite-i2va-familyguy-first-frame.png) or view the [official MiniMax Ref2VA input example](https://rimagination.github.io/h3lite/?video=case-pink-lamb-reference). [Prompt guide and examples](qoder-plugin/skills/h3-prompt/references/prompt-writing.md)
+
+#### Example with an opening image
+
+Attach a frame you have permission to use. Check that the initial framing survives the camera motion.
+
+```text
+Use this image as the opening frame. Keep the desk and lamp in place.
+Push the camera slowly toward the open notebook for five seconds.
+Use quiet room tone and no dialogue. Return the MP4 and the settings for this take.
+```
 
 <a name="hardware-and-models"></a>
 

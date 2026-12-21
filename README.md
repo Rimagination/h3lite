@@ -16,9 +16,7 @@
   <strong>中文</strong> | <a href="README.en.md">English</a> | <a href="https://github.com/Rimagination/h3lite/blob/v0.2.1/qoder-plugin/CHANGELOG.md#新能力">更新说明</a>
 </p>
 
-**Generate video with audio locally using MiniMax H3 and ComfyUI.** Start with text or an opening frame. H3 Lite checks your GPU before selecting a workflow. Try one short shot with a single sound cue before planning a longer sequence.
-
-**H3 Lite 让你在自己的电脑上制作有声 AI 视频。** 告诉 AI 助手你想拍什么，或给它一张图作为开场。助手会根据你的显卡选择合适的方案，用 MiniMax H3 生成带环境声、音效或对白的片段。想做一条多镜头短片，也可以用 H3 Lite 做分镜和预演，再逐镜生成和剪辑。
+**用 MiniMax H3 和 ComfyUI 在本机生成有声视频。** 给 AI 助手一段描述或一张首帧图，先检查显卡和模型所需空间，再试做五秒样片。制作多镜头短片时，可以继续拆分镜头、预演运镜和比较不同版本。
 
 <p align="center">
   <a href="#先看样片">看样片</a> · <a href="#快速开始">快速开始</a> · <a href="#硬件与模型">硬件与模型</a> · <a href="#blender-建模与预演">Blender 建模与预演</a> · <a href="#多镜头制作">短片生成工作流</a>
@@ -90,6 +88,10 @@
 保留两次撞击声和滚动声，不配音乐。完成后告诉我 MP4 的位置，并检查时长、音轨和画面运动。
 ```
 
+### 核对输出
+
+正常速度播放 MP4，听两声撞击是否分别对上红球接触地面的画面。画面正常却听不到声音时，先检查文件是否包含音轨。想比较两个版本，可以固定机位和时长，每次只改一个细节。
+
 ### 按手头的素材选生成方式
 
 | 你想控制什么 | 给助手的素材 | 对应路线 |
@@ -100,6 +102,16 @@
 | 沿用角色、动作或音色 | 至少一张参考图，可加视频或音频，并说明各素材的用途 | `Ref2VA` |
 
 可下载[客厅换台的原始首帧](assets/examples/h3lite-i2va-familyguy-first-frame.png)，或查看 [MiniMax 官方 Ref2VA 输入素材](https://rimagination.github.io/h3lite/?video=case-pink-lamb-reference)。[提示词写法与示例](qoder-plugin/skills/h3-prompt/references/prompt-writing.md)
+
+#### 案例：用一张图接着拍
+
+附上一张有权使用的书桌照片，先检查运镜时能否保留原来的构图。
+
+```text
+用这张图做首帧，保持书桌和台灯的位置不变。
+五秒内让镜头缓慢推近摊开的笔记本，只保留房间的环境声，不加对白。
+给我 MP4 文件和这次生成的参数。
+```
 
 <a name="硬件与模型"></a>
 
